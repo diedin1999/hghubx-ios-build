@@ -1579,7 +1579,7 @@ pub fn validate_package(pkg: &SourcePackage) -> Result<(), String> {
     if name.is_empty() || name.chars().count() > 80 || name.contains('<') || name.contains('>') {
         return Err(crate::i18n_err::key("error.sourceInvalidName"));
     }
-    if pkg.manifest.runtime.kind != "quickjs" {
+    if pkg.manifest.runtime.kind != "quickjs" && pkg.manifest.runtime.kind != "hpp" {
         return Err(crate::i18n_err::fmt1(
             "error.sourceUnsupportedRuntime",
             &pkg.manifest.runtime.kind,

@@ -215,13 +215,21 @@ async fn resolve_raw_input_with_progress(
     input: &str,
     app: Option<&tauri::AppHandle>,
 ) -> Result<String, String> {
+    resolve_raw_input_with_origin(input, app).await.map(|(raw, _)| raw)
+}
+
+/// 同 `resolve_raw_input_with_progress`，同时返回内容的来源 URL（用于解析 HPP 清单里的相对插件地址）。
+async fn resolve_raw_input_with_origin(
+    input: &str,
+    app: Option<&tauri::AppHandle>,
+) -> Result<(String, Option<String>), String> {
     let trimmed = input.trim();
     if let Some(inner) = parse_deep_link_target(trimmed) {
         if !inner.starts_with("http://")
             && !inner.starts_with("https://")
             && expand_import_urls(&inner).is_none()
         {
-            return Ok(inner);
+            return Ok((inner, None));
         }
     }
     if let Some(urls) = expand_import_urls(trimmed) {
@@ -261,7 +269,7 @@ async fn resolve_raw_input_with_progress(
                         if looks_html {
                             return Err("SOURCE_IMPORT_HTML_PAGE".into());
                         }
-                        return Ok(text.to_string());
+                        return Ok((text.to_string(), Some(url.clone())));
                     }
                     last_err = format!("SOURCE_IMPORT_HTTP:{status}");
                 }
@@ -270,18 +278,48 @@ async fn resolve_raw_input_with_progress(
         }
         return Err(last_err);
     }
-    Ok(trimmed.to_string())
+    Ok((trimmed.to_string(), None))
+}
+
+/// 识别 HPP 1.0 插件清单并拉取全部插件文件，生成对应的 `runtime.kind = "hpp"` 源包。
+async fn resolve_hpp_manifest_packages(
+    origin: Option<&str>,
+    raw: &str,
+) -> Result<Option<Vec<SourcePackage>>, String> {
+    if !crate::hpp_bridge::is_hpp_manifest(raw) {
+        return Ok(None);
+    }
+    let Some(origin) = origin else {
+        return Err("这份 HPP 插件清单使用相对插件地址，请粘贴清单的 http(s) 链接而不是清单内容".into());
+    };
+    let values = crate::hpp_bridge::manifest_packages(origin, raw).await?;
+    let mut pkgs = Vec::with_capacity(values.len());
+    for value in values {
+        let pkg = serde_json::from_value::<SourcePackage>(value)
+            .map_err(|e| format!("HPP 源包生成失败：{e}"))?;
+        pkgs.push(pkg);
+    }
+    Ok(Some(pkgs))
 }
 
 async fn resolve_raw_input(input: &str) -> Result<String, String> {
     resolve_raw_input_with_progress(input, None).await
 }
 
+#[allow(dead_code)]
 pub(crate) async fn import_source_raw(
     input: &str,
     activate: bool,
 ) -> Result<InstalledSourceSummary, String> {
     let raw = resolve_raw_input(input).await?;
+    import_source_raw_resolved(&raw, activate).await
+}
+
+async fn import_source_raw_resolved(
+    raw: &str,
+    activate: bool,
+) -> Result<InstalledSourceSummary, String> {
+    let raw = raw.to_string();
     let store = store_arc();
     let allow_untrusted = store.allow_untrusted();
     let (pkg, sig_info) = tokio::task::spawn_blocking(move || {
@@ -671,8 +709,20 @@ async fn resolve_share_bundle_index(
 }
 
 #[tauri::command]
-pub async fn source_import(input: String, activate: Option<bool>) -> Result<InstalledSourceSummary, String> {
-    import_source_raw(&input, activate.unwrap_or(false)).await
+pub async fn source_import(
+    app: tauri::AppHandle,
+    input: String,
+    activate: Option<bool>,
+) -> Result<InstalledSourceSummary, String> {
+    let activate = activate.unwrap_or(false);
+    let (raw, origin) = resolve_raw_input_with_origin(&input, Some(&app)).await?;
+    if let Some(pkgs) = resolve_hpp_manifest_packages(origin.as_deref(), &raw).await? {
+        return match import_bundle_packages(&app, pkgs, activate, 5).await? {
+            SourceResolveResult::Imported { summary } => Ok(*summary),
+            _ => Err("该 HPP 清单包含多个插件，请到视频源管理页导入".into()),
+        };
+    }
+    import_source_raw_resolved(&raw, activate).await
 }
 
 enum ParsedImportPayload {
@@ -746,7 +796,10 @@ pub async fn source_resolve_import(
     input: String,
     activate: Option<bool>,
 ) -> Result<SourceResolveResult, String> {
-    let raw = resolve_raw_input_with_progress(&input, Some(&app)).await?;
+    let (raw, origin) = resolve_raw_input_with_origin(&input, Some(&app)).await?;
+    if let Some(pkgs) = resolve_hpp_manifest_packages(origin.as_deref(), &raw).await? {
+        return import_bundle_packages(&app, pkgs, activate.unwrap_or(false), 5).await;
+    }
     resolve_import_raw(&app, Arc::new(raw), activate.unwrap_or(false)).await
 }
 
@@ -756,26 +809,31 @@ pub async fn source_preview_import(
     input: String,
 ) -> Result<SourceImportPreview, String> {
     let source_host = extract_source_host(&input);
-    let raw = Arc::new(resolve_raw_input_with_progress(&input, Some(&app)).await?);
+    let (raw_text, origin) = resolve_raw_input_with_origin(&input, Some(&app)).await?;
+    let raw = Arc::new(raw_text);
     emit_transfer_progress(&app, "import", "parsing", 0, 0, None);
-    let installed_ids: HashSet<String> = store_arc()
-        .snapshot()
-        .sources
-        .into_iter()
-        .map(|s| s.id)
-        .collect();
-    let parsed = tokio::task::spawn_blocking(move || -> Result<ParsedImportPayload, String> {
-        let text = raw.as_str();
-        if let Some(preview) = parse_subscription(text, &installed_ids)? {
-            return Ok(ParsedImportPayload::Subscription(Box::new(preview)));
-        }
-        if let Some(bundle) = decode_share_bundle_entry(text)? {
-            return Ok(ParsedImportPayload::Bundle(bundle));
-        }
-        Ok(ParsedImportPayload::Single(Arc::new(decode_package_input(text)?)))
-    })
-    .await
-    .map_err(|_| crate::i18n_err::key("error.sourceShareCodeDecompressFailed"))??;
+    let parsed = if let Some(pkgs) = resolve_hpp_manifest_packages(origin.as_deref(), &raw).await? {
+        ParsedImportPayload::Bundle(DecodedShareBundle::Sources(pkgs))
+    } else {
+        let installed_ids: HashSet<String> = store_arc()
+            .snapshot()
+            .sources
+            .into_iter()
+            .map(|s| s.id)
+            .collect();
+        tokio::task::spawn_blocking(move || -> Result<ParsedImportPayload, String> {
+            let text = raw.as_str();
+            if let Some(preview) = parse_subscription(text, &installed_ids)? {
+                return Ok(ParsedImportPayload::Subscription(Box::new(preview)));
+            }
+            if let Some(bundle) = decode_share_bundle_entry(text)? {
+                return Ok(ParsedImportPayload::Bundle(bundle));
+            }
+            Ok(ParsedImportPayload::Single(Arc::new(decode_package_input(text)?)))
+        })
+        .await
+        .map_err(|_| crate::i18n_err::key("error.sourceShareCodeDecompressFailed"))??
+    };
 
     let (raw_pkgs, was_bundle) = match parsed {
         ParsedImportPayload::Subscription(preview) => {

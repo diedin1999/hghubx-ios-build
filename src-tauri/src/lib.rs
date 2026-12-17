@@ -5,6 +5,7 @@ mod cache;
 mod categories;
 mod desktop_portrait;
 mod download;
+mod hpp_bridge;
 mod env;
 pub(crate) mod i18n_err;
 mod i18n_packs;
@@ -786,6 +787,7 @@ pub fn run() {
                 cache::bind(&dir);
                 playback_log::bind(&dir);
                 source::bind(&dir);
+                hpp_bridge::bind(&dir);
                 i18n_packs::bind(&dir);
                 let state: tauri::State<Api> = app.state();
                 state.session.bind_with_migration(

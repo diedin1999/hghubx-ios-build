@@ -4833,6 +4833,10 @@ async fn invoke_source_in_scope(
     active_epoch: Option<u64>,
     interactive: bool,
 ) -> Result<Value, String> {
+    if pkg.manifest.runtime.kind == "hpp" {
+        // HPP 1.0 单文件插件：由 hghub-hpp 沙箱执行，再桥接回 v1 协议结构。
+        return crate::hpp_bridge::invoke(pkg, method, input, timeout_secs).await;
+    }
     let trace = if active_epoch.is_some() {
         fetch_trace::Call::start(
             method,
