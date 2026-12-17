@@ -1,0 +1,123 @@
+@layer theme, base, components, utilities;
+@layer components {
+.scroll-edge-controls {
+  position: absolute;
+  right: calc(var(--sar, 0px) + 16px);
+  bottom: calc(var(--sab, 0px) + 20px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(8px) scale(0.92);
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scroll-edge-controls[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+/* Mobile root tab pages (Search / Profile) clear the floating bottom TabBar */
+:is(.plat-android, .plat-harmony, .plat-ios) .ios-tab-active .scroll-edge-controls[data-inset="tab"] {
+  bottom: calc(var(--sab, 0px) + 92px);
+}
+
+/* Compact mobile TabBar in short landscape */
+@media (max-height: 520px) and (orientation: landscape) {
+  :is(.plat-android, .plat-harmony, .plat-ios) .ios-tab-active .scroll-edge-controls[data-inset="tab"] {
+    bottom: calc(var(--native-sab, 0px) + 72px);
+    bottom: calc(max(var(--native-sab, 0px), env(safe-area-inset-bottom, 0px), 6px) + 66px);
+  }
+}
+html[data-short-landscape="true"] .plat-android .ios-tab-active .scroll-edge-controls[data-inset="tab"],
+html[data-short-landscape="true"] .plat-harmony .ios-tab-active .scroll-edge-controls[data-inset="tab"],
+html[data-short-landscape="true"] .plat-ios .ios-tab-active .scroll-edge-controls[data-inset="tab"] {
+  bottom: calc(var(--native-sab, 0px) + 72px);
+  bottom: calc(max(var(--native-sab, 0px), env(safe-area-inset-bottom, 0px), 6px) + 66px);
+}
+
+/* iPhone Duo side-docked capsule: reclaim bottom space and clear right rail when docked right */
+html[data-ios-duo-bar-edge="right"] .plat-ios .ios-tab-active .scroll-edge-controls[data-inset="tab"],
+html[data-ios-duo-bar-edge="left"] .plat-ios .ios-tab-active .scroll-edge-controls[data-inset="tab"] {
+  bottom: calc(var(--sab, 0px) + 20px);
+}
+
+html[data-ios-duo-bar-edge="right"] .plat-ios .ios-tab-active .scroll-edge-controls[data-inset="tab"] {
+  right: calc(max(var(--sar, 0px), 68px) + 16px);
+}
+
+/* Desktop shell uses side rail rather than bottom TabBar */
+.win-root .scroll-edge-controls[data-inset="tab"],
+.win-root .scroll-edge-controls[data-inset="page"] {
+  right: calc(var(--sar, 0px) + 24px);
+  bottom: 24px;
+}
+
+/* Sheet / panel bodies (CommentsPanel, ArticlePanel) */
+.scroll-edge-controls[data-inset="panel"] {
+  right: 14px;
+  bottom: 14px;
+}
+
+.scroll-edge-btn.ios-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--ios-edge);
+  background: var(--ios-glass-solid, var(--p-s2));
+  color: var(--p-on);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.22), inset 0 1px 0 var(--ios-highlight);
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    transform 0.14s ease,
+    opacity 0.16s ease;
+}
+
+html.theme-light:not(.theme-dynamic) .scroll-edge-btn.ios-button {
+  border-color: var(--ios-edge);
+  box-shadow: 0 6px 18px rgb(30 28 22 / 0.12), inset 0 1px 0 var(--ios-highlight);
+}
+
+.scroll-edge-btn.ios-button:active {
+  transform: scale(0.92);
+  opacity: 0.85;
+}
+
+@media (hover: hover) {
+  .scroll-edge-btn.ios-button:hover {
+    background: var(--p-s2);
+    border-color: var(--p-primary);
+    color: var(--p-primary);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .scroll-edge-btn.ios-button {
+    background: var(--ios-glass-solid, var(--p-s1));
+    border-color: var(--ios-edge);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-edge-controls,
+  .scroll-edge-btn.ios-button {
+    transition-property: color, background-color, border-color, opacity !important;
+    transition-duration: 120ms !important;
+    transform: none !important;
+  }
+}
+}

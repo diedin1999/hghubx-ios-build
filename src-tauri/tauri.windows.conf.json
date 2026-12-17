@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "copyright": "HGhubX",
+    "fileAssociations": [
+      {
+        "ext": ["hgsrc"],
+        "name": "HGhubX.Source",
+        "description": "HGhubX Source",
+        "mimeType": "application/json",
+        "role": "Viewer"
+      }
+    ],
+    "windows": {
+      "nsis": {
+        "template": "nsis/installer.nsi",
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "nsis/header.bmp",
+        "sidebarImage": "nsis/sidebar.bmp",
+        "languages": ["English", "SimpChinese", "TradChinese"],
+        "displayLanguageSelector": false,
+        "customLanguageFiles": {
+          "English": "nsis/languages/English.nsh",
+          "SimpChinese": "nsis/languages/SimpChinese.nsh",
+          "TradChinese": "nsis/languages/TradChinese.nsh"
+        },
+        "installerHooks": "nsis/updater-guard.nsh"
+      }
+    }
+  }
+}

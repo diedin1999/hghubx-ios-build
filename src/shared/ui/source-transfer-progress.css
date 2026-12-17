@@ -1,0 +1,230 @@
+@keyframes hg-stp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hg-stp-indet-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.hg-stp-spinner {
+  --hg-stp-spin-duration: 0.78s;
+  display: inline-block;
+  border-radius: 50%;
+  border-style: solid;
+  border-color: var(--p-s3, var(--p-s2));
+  border-top-color: var(--p-primary);
+  flex-shrink: 0;
+  box-sizing: border-box;
+  animation: hg-stp-spin var(--hg-stp-spin-duration) linear infinite;
+}
+
+.hg-stp-spinner.is-sm {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+}
+
+.hg-stp-spinner.is-md {
+  width: 18px;
+  height: 18px;
+  border-width: 2.25px;
+}
+
+.hg-stp-spinner.is-on-primary {
+  border-color: color-mix(in srgb, var(--p-on-primary) 28%, transparent);
+  border-top-color: var(--p-on-primary);
+}
+
+.hg-stp-spinner.is-light {
+  border-color: rgb(255 255 255 / 0.24);
+  border-top-color: #ffffff;
+}
+
+.hg-stp-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm, 10px);
+  background: var(--p-s3, var(--p-s2));
+  border: 1px solid var(--ios-edge);
+  color: var(--p-on);
+  box-sizing: border-box;
+}
+
+.hg-stp-card.is-overlay {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgb(0 0 0 / 0.85);
+  border-color: rgb(255 255 255 / 0.16);
+  color: #ffffff;
+}
+
+.hg-stp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.hg-stp-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.hg-stp-label {
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1.35;
+  color: inherit;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hg-stp-pct {
+  flex: none;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1;
+  color: var(--p-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.hg-stp-card.is-overlay .hg-stp-pct {
+  color: #ffffff;
+}
+
+.hg-stp-track {
+  position: relative;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--p-on) 10%, transparent);
+}
+
+.hg-stp-card.is-overlay .hg-stp-track {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.hg-stp-progress {
+  display: block;
+  width: 100%;
+  height: 100%;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0 solid;
+  border-radius: 999px;
+  overflow: hidden;
+  background: transparent;
+}
+
+.hg-stp-progress::-webkit-progress-bar {
+  background: transparent;
+  border-radius: 999px;
+}
+
+.hg-stp-progress::-webkit-progress-value {
+  background: var(--p-primary);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.hg-stp-progress::-moz-progress-bar {
+  background: var(--p-primary);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.hg-stp-card.is-overlay .hg-stp-progress::-webkit-progress-value {
+  background: #ffffff;
+}
+
+.hg-stp-card.is-overlay .hg-stp-progress::-moz-progress-bar {
+  background: #ffffff;
+}
+
+.hg-stp-indet-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.hg-stp-indet-bar {
+  --hg-stp-indet-duration: 1.35s;
+  width: 34%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--p-primary);
+  animation: hg-stp-indet-slide var(--hg-stp-indet-duration) ease-in-out infinite;
+  will-change: transform;
+}
+
+.hg-stp-card.is-overlay .hg-stp-indet-bar {
+  background: #ffffff;
+}
+
+html.theme-dynamic .hg-stp-card:not(.is-overlay) {
+  background: var(--p-s2);
+  border-color: var(--p-outline-variant, var(--ios-edge));
+}
+
+html.theme-dynamic .hg-stp-card:not(.is-overlay) .hg-stp-track {
+  background: var(--p-s3, var(--p-s2));
+}
+
+@media (forced-colors: active) {
+  .hg-stp-spinner {
+    forced-color-adjust: none;
+    border-color: Canvas;
+    border-top-color: CanvasText;
+  }
+
+  .hg-stp-progress::-webkit-progress-value {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .hg-stp-progress::-moz-progress-bar {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .hg-stp-indet-bar {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hg-stp-spinner {
+    --hg-stp-spin-duration: 6s;
+  }
+
+  .hg-stp-indet-bar {
+    --hg-stp-indet-duration: 8s;
+  }
+
+  .hg-stp-progress::-webkit-progress-value {
+    transition: none;
+  }
+
+  .hg-stp-progress::-moz-progress-bar {
+    transition: none;
+  }
+}

@@ -1,0 +1,63 @@
+/* Camera chrome stays dark and opaque even when the application is in light mode. */
+.tv-sync-camera {
+  color-scheme:dark;
+  --p-s1:#242424;
+  --p-s2:#2d2d2d;
+  --p-on:#f4f1eb;
+  --p-dim:#c2bdb5;
+  --p-primary:#f4f1eb;
+  --p-on-primary:#191919;
+  --motion-accent:var(--p-primary);
+  --p-accent:#ff8577;
+  --p-danger:#ff928b;
+  --p-success:#8bd3a0;
+  --ios-edge:rgb(255 255 255 / .18);
+  --control-shadow:0 2px 6px rgb(0 0 0 / .18),inset 0 1px 0 rgb(255 255 255 / .14);
+}
+html.theme-dynamic .tv-sync-camera {
+  --p-s1:var(--dyn-video-s1,#242424);
+  --p-s2:var(--dyn-video-s2,#2d2d2d);
+  --p-s3:var(--dyn-video-s3,#373737);
+  --p-on:var(--dyn-video-on,#f4f1eb);
+  --p-mut:var(--dyn-video-mut,#c2bdb5);
+  --p-dim:var(--dyn-video-mut,#c2bdb5);
+  --p-primary:var(--dyn-video-accent,#f4f1eb);
+  --p-on-primary:var(--dyn-video-on-accent,#191919);
+  --p-accent:var(--dyn-video-accent,#ff8577);
+  --p-pc:var(--dyn-video-pc,#45302c);
+  --p-on-pc:var(--dyn-video-on-pc,#ffe1da);
+  --p-outline:var(--dyn-video-outline,var(--dyn-video-edge,rgb(255 255 255 / .28)));
+  --p-outline-variant:var(--dyn-video-edge,rgb(255 255 255 / .18));
+  --p-danger:var(--dyn-video-danger,#ffb4ab);
+  --p-on-danger:var(--dyn-video-on-danger,#690005);
+  --p-danger-c:var(--dyn-video-danger-c,#93000a);
+  --p-on-danger-c:var(--dyn-video-on-danger-c,#ffdad6);
+  --p-hover:var(--dyn-video-hover,rgb(255 255 255 / .08));
+  --md3-state-hover:var(--dyn-video-hover,rgb(255 255 255 / .08));
+  --md3-state-pressed:var(--dyn-video-tint,rgb(255 255 255 / .12));
+  --ios-edge:var(--dyn-video-edge,rgb(255 255 255 / .18));
+  --control-shadow:none;
+}
+
+.tv-sync-action.ios-button {
+  min-width:44px;
+  min-height:44px;
+  padding:8px 12px;
+  border-radius:var(--control-radius);
+  font-size:13px;
+  font-weight:600;
+  line-height:1.35;
+}
+.tv-sync-remove.ios-button { color:var(--p-danger); }
+.tv-sync-camera .ios-button:focus-visible {
+  outline-color:var(--p-accent);
+  outline-offset:2px;
+  box-shadow:0 0 0 2px #121212;
+}
+html.theme-dynamic .tv-sync-camera .ios-button:focus-visible {
+  box-shadow:0 0 0 2px var(--dyn-video-canvas,#121212);
+}
+.tv-sync-input.ios-input { width:100%; min-height:48px; font-family:var(--font-mono,monospace); }
+.tv-sync-pin.ios-input { text-align:center; font-size:20px; letter-spacing:.35em; }
+.tv-sync-pin.ios-input::placeholder { font-size:13px; letter-spacing:normal; }
+.tv-sync-device { flex:1 1 96px; min-width:0; }

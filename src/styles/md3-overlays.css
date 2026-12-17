@@ -1,0 +1,565 @@
+/* ===================================================================
+   Android Native Material Design 3 + M3 Expressive Overlays & Menus
+   Strictly scoped under html.theme-md3 (standard Android only).
+   Non-Android platforms (iOS/macOS/Windows/Linux/HarmonyOS) and Android TV
+   never attach html.theme-md3 and stay 100% untouched.
+   Plain CSS2.1/3 selectors only (Chrome 66+ / Safari 13+ safe);
+   no level-4 selector lists or glass blur filters.
+   =================================================================== */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* —— 1. MD3 Scrim & Emphasized Overlay Motion —— */
+  html.theme-md3 .ios-overlay-backdrop.ios-button {
+    background: rgba(0, 0, 0, 0.48);
+  }
+
+  html.theme-md3.theme-light .ios-overlay-backdrop.ios-button {
+    background: rgba(0, 0, 0, 0.32);
+  }
+
+  html.theme-md3 .ios-overlay.ios-overlay-modal.is-open > .ios-dialog[role="dialog"],
+  html.theme-md3 .ios-overlay.ios-overlay-sheet.is-open > .ios-dialog[role="dialog"] {
+    animation-timing-function: var(--md-sys-motion-easing-emphasized-decelerate, cubic-bezier(0.05, 0.7, 0.1, 1));
+  }
+
+  html.theme-md3 .ios-overlay.ios-overlay-modal.is-closing > .ios-dialog[role="dialog"],
+  html.theme-md3 .ios-overlay.ios-overlay-sheet.is-closing > .ios-dialog[role="dialog"] {
+    animation-timing-function: var(--md-sys-motion-easing-emphasized-accelerate, cubic-bezier(0.3, 0, 0.8, 0.15));
+  }
+
+  /* —— 2. MD3 Basic Dialogs (Centered Modals & Medium/Expanded Dialog-Variant Sheets) —— */
+  /* Preserves L169 max-height: min(720px, 100%) and .ios-overlay safe-area/IME padding. */
+  html.theme-md3 .ios-overlay.ios-overlay-modal > .ios-dialog[role="dialog"][aria-modal="true"],
+  html.theme-md3[data-sheet-mode="modal"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="dialog"] > .ios-dialog[role="dialog"][aria-modal="true"],
+  html.theme-md3[data-size-class="medium"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="dialog"] > .ios-dialog[role="dialog"][aria-modal="true"],
+  html.theme-md3[data-size-class="expanded"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="dialog"] > .ios-dialog[role="dialog"][aria-modal="true"],
+  html.theme-md3[data-split-mode="side-half"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="dialog"] > .ios-dialog[role="dialog"][aria-modal="true"] {
+    background: var(--md-sys-color-surface-container-high, var(--p-s3));
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-extra-large, 28px);
+    box-shadow: var(--md-sys-elevation-level3, 0 1px 3px 0 rgba(0, 0, 0, 0.50), 0 4px 8px 3px rgba(0, 0, 0, 0.34));
+  }
+
+  /* —— 3. MD3 Dialog Headers & Standard 40x40 Icon Close Button —— */
+  /* Removes iOS 1px header hairlines across dialogs and sheets. */
+  html.theme-md3 .ios-dialog .ios-dialog-header {
+    border-bottom: 0;
+    padding: 4px 20px 12px;
+  }
+
+  html.theme-md3 .ios-dialog .ios-dialog-header-title {
+    font-family: var(--md-sys-typescale-title-large-font, var(--md-ref-typeface-brand));
+    font-size: var(--md-sys-typescale-title-large-size, 22px);
+    line-height: var(--md-sys-typescale-title-large-line-height, 28px);
+    font-weight: var(--md-sys-typescale-title-large-weight, 400);
+    letter-spacing: var(--md-sys-typescale-title-large-tracking, 0);
+    color: var(--md-sys-color-on-surface, var(--p-on));
+  }
+
+  html.theme-md3 .ios-dialog .ios-dialog-header-subtitle {
+    margin-top: 4px;
+    font-size: var(--md-sys-typescale-body-medium-size, 14px);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 20px);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking, 0.015625rem);
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  /* MD3 Basic Dialogs use headline-small (24px / 32px / 400) with 24dp top/side inset. */
+  html.theme-md3 .ios-overlay-modal .ios-dialog-header,
+  html.theme-md3[data-sheet-mode="modal"] .ios-overlay-sheet[data-sheet-variant="dialog"] .ios-dialog-header,
+  html.theme-md3[data-size-class="medium"] .ios-overlay-sheet[data-sheet-variant="dialog"] .ios-dialog-header,
+  html.theme-md3[data-size-class="expanded"] .ios-overlay-sheet[data-sheet-variant="dialog"] .ios-dialog-header,
+  html.theme-md3[data-split-mode="side-half"] .ios-overlay-sheet[data-sheet-variant="dialog"] .ios-dialog-header {
+    padding: 24px 24px 16px;
+  }
+
+  html.theme-md3 .ios-overlay-modal .ios-dialog-header-title,
+  html.theme-md3[data-sheet-mode="modal"] .ios-overlay-sheet[data-sheet-variant="dialog"] .ios-dialog-header-title,
+  html.theme-md3[data-size-class="medium"] .ios-overlay-sheet[data-sheet-variant="dialog"] .ios-dialog-header-title,
+  html.theme-md3[data-size-class="expanded"] .ios-overlay-sheet[data-sheet-variant="dialog"] .ios-dialog-header-title,
+  html.theme-md3[data-split-mode="side-half"] .ios-overlay-sheet[data-sheet-variant="dialog"] .ios-dialog-header-title {
+    font-family: var(--md-sys-typescale-headline-small-font, var(--md-ref-typeface-brand));
+    font-size: var(--md-sys-typescale-headline-small-size, 24px);
+    line-height: var(--md-sys-typescale-headline-small-line-height, 32px);
+    font-weight: var(--md-sys-typescale-headline-small-weight, 400);
+    letter-spacing: var(--md-sys-typescale-headline-small-tracking, 0);
+    color: var(--md-sys-color-on-surface, var(--p-on));
+  }
+
+  /* Borderless 40x40px circular MD3 Standard Icon Button for modal/sheet close controls. */
+  html.theme-md3 .ios-dialog .ios-button.ios-dialog-header-close.ios-icon-button:not([data-card]):not(.ios-overlay-backdrop):not(.win-caption-tool),
+  html.theme-md3 .ios-dialog .source-select-header .ios-button.ios-icon-button:not([data-card]):not(.ios-overlay-backdrop):not(.win-caption-tool),
+  html.theme-md3 .ios-dialog .src-action-sheet-head .ios-button.ios-icon-button:not([data-card]):not(.ios-overlay-backdrop):not(.win-caption-tool),
+  html.theme-md3 .ios-dialog .playback-settings-header .ios-button.ios-icon-button:not([data-card]):not(.ios-overlay-backdrop):not(.win-caption-tool) {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    min-inline-size: 40px;
+    min-block-size: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  /* Remove iOS 1px header hairlines on non-DialogHeader sheet/modal headers too. */
+  html.theme-md3 .ios-dialog .source-select-header {
+    border-bottom: 0;
+    padding: 4px 20px 12px;
+  }
+
+  html.theme-md3 .ios-dialog .video-details-heading,
+  html.theme-md3 .ios-dialog .shortcuts-modal-header,
+  html.theme-md3 .ios-dialog .src-action-sheet-head {
+    border-bottom: 0 !important;
+  }
+
+  /* —— 4. MD3 ConfirmDialog (Hide Redundant X + Right-Aligned Text Buttons) —— */
+  html.theme-md3 .ios-dialog[data-confirm-dialog="true"] .ios-dialog-header-close {
+    display: none;
+  }
+
+  html.theme-md3 .ios-dialog[data-confirm-dialog="true"] .ios-confirm-body {
+    padding: 0 24px 24px;
+    font-size: var(--md-sys-typescale-body-medium-size, 14px);
+    line-height: var(--md-sys-typescale-body-medium-line-height, 20px);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking, 0.015625rem);
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  html.theme-md3 .ios-dialog[data-confirm-dialog="true"] .ios-confirm-actions,
+  html.theme-md3 .ios-confirm-actions[data-confirm-dialog="true"] {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 0 24px 24px;
+  }
+
+  html.theme-md3 .ios-dialog[data-confirm-dialog="true"] .ios-confirm-actions > .ios-button,
+  html.theme-md3 .ios-confirm-actions[data-confirm-dialog="true"] > .ios-button,
+  html.theme-md3 .ios-confirm-actions[data-confirm-dialog="true"] > .ios-button.ios-button-secondary,
+  html.theme-md3 .ios-confirm-actions[data-confirm-dialog="true"] > .ios-button.ios-button-primary {
+    flex: 0 0 auto;
+    min-width: 48px;
+    min-inline-size: 48px;
+    min-height: 40px;
+    min-block-size: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+    color: var(--md-sys-color-primary, var(--p-primary));
+    font-size: var(--md-sys-typescale-label-large-size, 14px);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    line-height: var(--md-sys-typescale-label-large-line-height, 20px);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking, 0.00625rem);
+  }
+
+  html.theme-md3 .ios-dialog[data-confirm-dialog="true"] .ios-confirm-actions > .ios-button.ios-button-danger,
+  html.theme-md3 .ios-confirm-actions[data-confirm-dialog="true"] > .ios-button.ios-button-danger {
+    flex: 0 0 auto;
+    min-width: 48px;
+    min-inline-size: 48px;
+    min-height: 40px;
+    min-block-size: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+    color: var(--md-sys-color-error, var(--p-danger));
+    font-size: var(--md-sys-typescale-label-large-size, 14px);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    line-height: var(--md-sys-typescale-label-large-line-height, 20px);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking, 0.00625rem);
+  }
+
+  @media (pointer: coarse) {
+    html.theme-md3 .ios-dialog[data-confirm-dialog="true"] .ios-confirm-actions > .ios-button:not([data-card]):not(.ios-overlay-backdrop):not(.win-caption-tool),
+    html.theme-md3 .ios-confirm-actions[data-confirm-dialog="true"] > .ios-button:not([data-card]):not(.ios-overlay-backdrop):not(.win-caption-tool) {
+      flex: 0 0 auto;
+      min-height: 40px;
+      min-block-size: 40px;
+      min-inline-size: 48px;
+    }
+  }
+
+  /* —— 5. MD3 Side Sheets / Landscape Drawers (Surface Only — Preserves viewport-layout.css Geometry) —— */
+  /* Preserves tests/test-home-controls.mjs right-hand landscape drawer (x > 400, w <= 381, h ≈ 390). */
+  html.theme-md3 .ios-overlay.ios-overlay-sheet.is-side-drawer > .ios-dialog[role="dialog"][aria-modal="true"],
+  html.theme-md3 .ios-overlay.ios-overlay-sheet.is-landscape-drawer > .ios-dialog[role="dialog"][aria-modal="true"],
+  html.theme-md3[data-sheet-mode="side-drawer"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="companion"] > .ios-dialog[role="dialog"][aria-modal="true"],
+  html.theme-md3[data-sheet-mode="modal"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="companion"] > .ios-dialog[role="dialog"][aria-modal="true"],
+  html.theme-md3[data-size-class="medium"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="companion"] > .ios-dialog[role="dialog"][aria-modal="true"],
+  html.theme-md3[data-size-class="expanded"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="companion"] > .ios-dialog[role="dialog"][aria-modal="true"] {
+    background: var(--md-sys-color-surface-container-low, var(--p-s1));
+    border: 0;
+    box-shadow: var(--md-sys-elevation-level1, 0 1px 2px 0 rgba(0, 0, 0, 0.42), 0 1px 3px 1px rgba(0, 0, 0, 0.28));
+  }
+
+  @media (max-height: 560px) {
+    html.theme-md3 .ios-overlay.ios-overlay-sheet.playback-settings-overlay > .ios-dialog[role="dialog"][aria-modal="true"] {
+      background: var(--md-sys-color-surface-container-low, var(--p-s1));
+      border: 0;
+      box-shadow: var(--md-sys-elevation-level1, 0 1px 2px 0 rgba(0, 0, 0, 0.42), 0 1px 3px 1px rgba(0, 0, 0, 0.28));
+    }
+  }
+
+  @media (max-height: 560px), (orientation: landscape) and (max-height: 680px) {
+    html.theme-md3 .ios-overlay.ios-overlay-sheet.content-preference-overlay > .ios-dialog[role="dialog"][aria-modal="true"] {
+      background: var(--md-sys-color-surface-container-low, var(--p-s1));
+      border: 0;
+      box-shadow: var(--md-sys-elevation-level1, 0 1px 2px 0 rgba(0, 0, 0, 0.42), 0 1px 3px 1px rgba(0, 0, 0, 0.28));
+    }
+  }
+
+  /* —— 6. MD3 Modal Bottom Sheets (Flush Bottom & Edges on Compact Portrait Android) —— */
+  /* Dialog-variant sheets on compact non-side-half screens stay bottom-anchored. */
+  html.theme-md3[data-sheet-mode="bottom"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="dialog"]:not(.is-side-drawer):not(.is-landscape-drawer),
+  html.theme-md3[data-size-class="compact"][data-split-mode="none"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="dialog"]:not(.is-side-drawer):not(.is-landscape-drawer) {
+    --overlay-gap: 0px;
+    padding-top: calc(var(--overlay-sat, 0px) + 12px);
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+  }
+
+  html.theme-md3[data-sheet-mode="bottom"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="dialog"][data-avoid-native-keyboard="true"]:not(.is-side-drawer):not(.is-landscape-drawer),
+  html.theme-md3[data-size-class="compact"][data-split-mode="none"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="dialog"][data-avoid-native-keyboard="true"]:not(.is-side-drawer):not(.is-landscape-drawer) {
+    padding-bottom: var(--native-ime-overlap, 0px);
+  }
+
+  html.theme-md3[data-sheet-mode="bottom"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="dialog"]:not(.is-side-drawer):not(.is-landscape-drawer) > .ios-dialog[role="dialog"][aria-modal="true"],
+  html.theme-md3[data-size-class="compact"][data-split-mode="none"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="dialog"]:not(.is-side-drawer):not(.is-landscape-drawer) > .ios-dialog[role="dialog"][aria-modal="true"] {
+    width: 100%;
+    max-width: 640px;
+    margin: 0;
+    background: var(--md-sys-color-surface-container-low, var(--p-s1));
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-extra-large, 28px) var(--md-sys-shape-corner-extra-large, 28px) 0 0;
+    box-shadow: var(--md-sys-elevation-level1, 0 1px 2px 0 rgba(0, 0, 0, 0.42), 0 1px 3px 1px rgba(0, 0, 0, 0.28));
+    padding-left: var(--overlay-sal, 0px);
+    padding-right: var(--overlay-sar, 0px);
+    padding-bottom: 16px;
+    padding-bottom: max(16px, var(--sab, 0px));
+  }
+
+  /* Companion-variant sheets (details/comments/playback settings/tag block) flush bottom ONLY on tall portrait (> 560px)
+     so short/landscape right-hand side drawers in viewport-layout.css & content-preferences.css stay 100% untouched.
+     !important here cleanly outranks unlayered ios-duo.css & video-details.css bottom-sheet overrides. */
+  @media (min-height: 561px) {
+    html.theme-md3[data-sheet-mode="bottom"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="companion"]:not(.is-side-drawer):not(.is-landscape-drawer) {
+      --overlay-gap: 0px;
+      padding-top: calc(var(--overlay-sat, 0px) + 12px) !important;
+      padding-right: 0 !important;
+      padding-bottom: 0 !important;
+      padding-left: 0 !important;
+    }
+
+    html.theme-md3[data-sheet-mode="bottom"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="companion"][data-avoid-native-keyboard="true"]:not(.is-side-drawer):not(.is-landscape-drawer) {
+      padding-bottom: var(--native-ime-overlap, 0px) !important;
+    }
+
+    html.theme-md3[data-sheet-mode="bottom"] .ios-overlay.ios-overlay-sheet[data-sheet-variant="companion"]:not(.is-side-drawer):not(.is-landscape-drawer) > .ios-dialog[role="dialog"][aria-modal="true"] {
+      width: 100%;
+      max-width: 640px !important;
+      margin: 0 !important;
+      background: var(--md-sys-color-surface-container-low, var(--p-s1));
+      border: 0;
+      border-radius: var(--md-sys-shape-corner-extra-large, 28px) var(--md-sys-shape-corner-extra-large, 28px) 0 0;
+      box-shadow: var(--md-sys-elevation-level1, 0 1px 2px 0 rgba(0, 0, 0, 0.42), 0 1px 3px 1px rgba(0, 0, 0, 0.28));
+      padding-left: var(--overlay-sal, 0px);
+      padding-right: var(--overlay-sar, 0px);
+      padding-bottom: 16px !important;
+      padding-bottom: max(16px, var(--sab, 0px)) !important;
+    }
+  }
+
+  /* Official Google MD3 Bottom Sheet Drag Handle (32x4px pill, on-surface-variant @ 0.4 opacity).
+     Does not set display so viewport-layout.css display:none on side drawers & modals wins cleanly. */
+  html.theme-md3 .ios-overlay-sheet .ios-sheet-grip {
+    width: 32px;
+    height: 4px;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background: var(--md-sys-color-on-surface-variant, var(--p-mut));
+    opacity: 0.4;
+    margin: 16px auto 12px;
+    flex-shrink: 0;
+  }
+
+  /* —— 7. MD3 Menus & Selects (Borderless surface-container, 12px Radius, 48px Full-Bleed Rows) —— */
+  /* Preserves L169 SourceQuickSwitcher radiogroup padding & L177 data-overlay-popup focus/Escape. */
+  html.theme-md3 .ios-menu,
+  html.theme-md3 .ios-sort-menu,
+  html.theme-md3 div.ios-sort-menu[role="menu"],
+  html.theme-md3 div.ios-sort-menu.plat-android,
+  html.theme-md3 .ios-filter-menu,
+  html.theme-md3 div.ios-filter-menu[role="menu"],
+  html.theme-md3 .plat-android div.ios-filter-menu {
+    background: var(--md-sys-color-surface-container, var(--p-s2));
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    box-shadow: var(--md-sys-elevation-level2, 0 1px 2px 0 rgba(0, 0, 0, 0.46), 0 2px 6px 2px rgba(0, 0, 0, 0.30));
+    padding: 8px 0;
+  }
+
+  /* SourceSelect & SourceManager popovers carry Tailwind utilities / unlayered source-manager.css rules. */
+  html.theme-md3 .source-select-menu,
+  html.theme-md3 .source-select-menu[data-overlay-popup],
+  html.theme-md3 .src-menu[role="menu"] {
+    background: var(--md-sys-color-surface-container, var(--p-s2)) !important;
+    border: 0 !important;
+    border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+    box-shadow: var(--md-sys-elevation-level2, 0 1px 2px 0 rgba(0, 0, 0, 0.46), 0 2px 6px 2px rgba(0, 0, 0, 0.30)) !important;
+    padding: 8px 0 !important;
+  }
+
+  html.theme-md3 .source-select-menu > .source-select-list,
+  html.theme-md3 .source-select-panel > .source-select-list {
+    padding: 0 !important;
+  }
+
+  html.theme-md3 .src-action-sheet-list[role="menu"] {
+    padding: 8px 0 !important;
+  }
+
+  /* Menu section headings & dividers */
+  html.theme-md3 .ios-sort-menu .ios-sort-menu-title,
+  html.theme-md3 .source-select-list .source-select-group {
+    padding: 6px 16px;
+    font-size: var(--md-sys-typescale-label-medium-size, 12px);
+    font-weight: var(--md-sys-typescale-label-medium-weight, 500);
+    line-height: var(--md-sys-typescale-label-medium-line-height, 16px);
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  html.theme-md3 .ios-filter-menu .ios-filter-menu-section {
+    padding: 6px 16px 4px;
+  }
+
+  html.theme-md3 .src-menu .src-menu-sep,
+  html.theme-md3 .src-action-sheet-list .src-menu-sep {
+    margin: 8px 0 !important;
+    background: var(--md-sys-color-outline-variant, var(--ios-edge)) !important;
+  }
+
+  /* Full-bleed 48px MD3 menu rows (outranks ios.css coarse-pointer 44px fallback) */
+  html.theme-md3 .ios-menu [role="menuitem"],
+  html.theme-md3 .ios-menu [role="menuitemradio"],
+  html.theme-md3 .ios-menu [role="option"],
+  html.theme-md3 .ios-menu .ios-button[role="menuitem"]:not([data-card]):not(.ios-overlay-backdrop):not(.win-caption-tool),
+  html.theme-md3 .ios-menu .ios-button[role="menuitemradio"]:not([data-card]):not(.ios-overlay-backdrop):not(.win-caption-tool),
+  html.theme-md3 .ios-menu .ios-button[role="option"]:not([data-card]):not(.ios-overlay-backdrop):not(.win-caption-tool),
+  html.theme-md3 div.ios-sort-menu[role="menu"] button[role="menuitemradio"],
+  html.theme-md3 div.ios-filter-menu[role="menu"] > button[role="menuitemradio"],
+  html.theme-md3 div.ios-filter-menu[role="menu"] > button.ios-button[role="menuitemradio"]:not([data-card]):not(.ios-overlay-backdrop):not(.win-caption-tool) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    min-block-size: 48px;
+    margin: 0;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--md-sys-color-on-surface, var(--p-on));
+    font-size: var(--md-sys-typescale-body-medium-size, 14px);
+    font-weight: 500;
+    line-height: var(--md-sys-typescale-body-medium-line-height, 20px);
+    letter-spacing: var(--md-sys-typescale-body-medium-tracking, 0.015625rem);
+  }
+
+  html.theme-md3 .source-select-list .source-select-option.ios-button,
+  html.theme-md3 .source-select-list .source-select-option.ios-button[role="option"],
+  html.theme-md3 .src-menu .src-menu-item.ios-button,
+  html.theme-md3 .src-action-sheet-list .src-menu-item.ios-button {
+    min-height: 48px !important;
+    min-block-size: 48px !important;
+    margin: 0 !important;
+    padding: 0 16px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--md-sys-color-on-surface, var(--p-on));
+    font-size: var(--md-sys-typescale-body-medium-size, 14px) !important;
+    font-weight: 500;
+    line-height: var(--md-sys-typescale-body-medium-line-height, 20px);
+  }
+
+  html.theme-md3 .src-menu .src-menu-item.is-danger.ios-button,
+  html.theme-md3 .src-action-sheet-list .src-menu-item.is-danger.ios-button {
+    color: var(--md-sys-color-error, var(--p-danger)) !important;
+  }
+
+  html.theme-md3 .src-menu .src-menu-item.is-danger .src-menu-icon,
+  html.theme-md3 .src-action-sheet-list .src-menu-item.is-danger .src-menu-icon {
+    color: var(--md-sys-color-error, var(--p-danger)) !important;
+  }
+
+  html.theme-md3 .ios-filter-menu .ios-filter-menu-done {
+    min-height: 44px;
+    min-block-size: 44px;
+    margin: 4px 0 0;
+    padding: 0 16px;
+    border-radius: 0;
+    color: var(--md-sys-color-primary, var(--p-primary));
+    font-size: var(--md-sys-typescale-label-large-size, 14px);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+  }
+
+  /* Selected / Active MD3 menu items (secondary-container + on-secondary-container) */
+  html.theme-md3 .ios-menu [role="menuitem"][aria-checked="true"],
+  html.theme-md3 .ios-menu [role="menuitem"][aria-selected="true"],
+  html.theme-md3 .ios-menu [role="menuitem"].is-selected,
+  html.theme-md3 .ios-menu [role="menuitem"].is-active,
+  html.theme-md3 .ios-menu [role="menuitemradio"][aria-checked="true"],
+  html.theme-md3 .ios-menu [role="menuitemradio"].is-selected,
+  html.theme-md3 .ios-menu [role="menuitemradio"].is-active,
+  html.theme-md3 .ios-menu [role="option"][aria-selected="true"],
+  html.theme-md3 .ios-menu [role="option"].is-selected,
+  html.theme-md3 .ios-menu [role="option"].is-active,
+  html.theme-md3 div.ios-sort-menu[role="menu"] button[role="menuitemradio"][aria-checked="true"],
+  html.theme-md3 div.ios-filter-menu[role="menu"] > button[role="menuitemradio"][aria-checked="true"],
+  html.theme-md3 div.ios-filter-menu[role="menu"] .ios-filter-menu-any[aria-checked="true"] {
+    background-color: var(--md-sys-color-secondary-container, var(--p-sec));
+    color: var(--md-sys-color-on-secondary-container, var(--p-on-sec));
+    font-weight: 600;
+  }
+
+  html.theme-md3 .source-select-list .source-select-option.ios-button[aria-selected="true"],
+  html.theme-md3 .source-select-list .source-select-option.ios-button.is-selected,
+  html.theme-md3 .source-select-list .source-select-option.ios-button.is-active {
+    background-color: var(--md-sys-color-secondary-container, var(--p-sec)) !important;
+    color: var(--md-sys-color-on-secondary-container, var(--p-on-sec)) !important;
+    font-weight: 600;
+  }
+
+  /* Pressed state layer for native <button> menu rows (Button rows already carry <MdRipple>) */
+  html.theme-md3 .ios-menu [role="menuitem"]:not(:disabled):active,
+  html.theme-md3 .ios-menu [role="menuitemradio"]:not(:disabled):active,
+  html.theme-md3 .ios-menu [role="option"]:not(:disabled):active,
+  html.theme-md3 div.ios-sort-menu[role="menu"] button[role="menuitemradio"]:not(:disabled):active,
+  html.theme-md3 div.ios-filter-menu[role="menu"] > button[role="menuitemradio"]:not(:disabled):active {
+    background-image: linear-gradient(var(--md3-state-pressed, var(--p-hover)), var(--md3-state-pressed, var(--p-hover)));
+  }
+
+  /* TagBlockMenu (.content-tag-menu lives inside Sheet/Modal — keep drawer/sheet height intact, align chips to MD3) */
+  html.theme-md3 .content-tag-menu .content-tag-option.ios-button {
+    border-radius: var(--md-sys-shape-corner-small, 8px) !important;
+    border: 1px solid var(--md-sys-color-outline-variant, var(--ios-edge)) !important;
+    background-color: transparent !important;
+    color: var(--md-sys-color-on-surface, var(--p-on)) !important;
+  }
+
+  html.theme-md3 .content-tag-menu .content-tag-option.ios-button[data-selected="true"] {
+    background-color: var(--md-sys-color-secondary-container, var(--p-sec)) !important;
+    color: var(--md-sys-color-on-secondary-container, var(--p-on-sec)) !important;
+    border-color: transparent !important;
+  }
+
+  html.theme-md3 .content-tag-menu .content-tag-menu-footer {
+    border-top-color: var(--md-sys-color-outline-variant, var(--ios-edge)) !important;
+  }
+
+  /* —— 8. Pointer Hover State Layers (Android Tablets / Mouse / Trackpad) —— */
+  @media (hover: hover) and (pointer: fine) {
+    html.theme-md3 .ios-dialog .ios-button.ios-dialog-header-close.ios-icon-button:not(:disabled):hover,
+    html.theme-md3 .ios-dialog .source-select-header .ios-button.ios-icon-button:not(:disabled):hover,
+    html.theme-md3 .ios-dialog .src-action-sheet-head .ios-button.ios-icon-button:not(:disabled):hover,
+    html.theme-md3 .ios-dialog .playback-settings-header .ios-button.ios-icon-button:not(:disabled):hover {
+      background-color: transparent;
+      border-color: transparent;
+      color: var(--md-sys-color-on-surface, var(--p-on));
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+    }
+
+    html.theme-md3 .ios-dialog[data-confirm-dialog="true"] .ios-confirm-actions > .ios-button:not(.ios-button-danger):not(:disabled):hover,
+    html.theme-md3 .ios-confirm-actions[data-confirm-dialog="true"] > .ios-button.ios-button-secondary:not(:disabled):hover,
+    html.theme-md3 .ios-confirm-actions[data-confirm-dialog="true"] > .ios-button.ios-button-primary:not(:disabled):hover {
+      background-color: transparent;
+      color: var(--md-sys-color-primary, var(--p-primary));
+      border-color: transparent;
+      background-image: linear-gradient(var(--md3-state-primary-hover, var(--p-tint)), var(--md3-state-primary-hover, var(--p-tint)));
+    }
+
+    html.theme-md3 .ios-dialog[data-confirm-dialog="true"] .ios-confirm-actions > .ios-button.ios-button-danger:not(:disabled):hover,
+    html.theme-md3 .ios-confirm-actions[data-confirm-dialog="true"] > .ios-button.ios-button-danger:not(:disabled):hover {
+      background-color: transparent;
+      color: var(--md-sys-color-error, var(--p-danger));
+      border-color: transparent;
+      background-image: linear-gradient(var(--md3-state-error-hover, var(--p-hover)), var(--md3-state-error-hover, var(--p-hover)));
+    }
+
+    html.theme-md3 .ios-menu [role="menuitem"]:not(:disabled):hover,
+    html.theme-md3 .ios-menu [role="menuitemradio"]:not(:disabled):hover,
+    html.theme-md3 .ios-menu [role="option"]:not(:disabled):hover,
+    html.theme-md3 div.ios-sort-menu[role="menu"] button[role="menuitemradio"]:not(:disabled):hover,
+    html.theme-md3 div.ios-filter-menu[role="menu"] > button[role="menuitemradio"]:not(:disabled):hover,
+    html.theme-md3 .source-select-list .source-select-option.ios-button:not(:disabled):hover,
+    html.theme-md3 .src-menu .src-menu-item.ios-button:not(:disabled):hover,
+    html.theme-md3 .src-action-sheet-list .src-menu-item.ios-button:not(:disabled):hover {
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+    }
+  }
+
+  /* —— 9. Accessibility: Reduced Motion & Forced Colors —— */
+  @media (prefers-reduced-motion: reduce) {
+    html.theme-md3 .ios-overlay.ios-overlay-modal.is-open > .ios-dialog[role="dialog"],
+    html.theme-md3 .ios-overlay.ios-overlay-sheet.is-open > .ios-dialog[role="dialog"],
+    html.theme-md3 .ios-overlay.ios-overlay-modal.is-closing > .ios-dialog[role="dialog"],
+    html.theme-md3 .ios-overlay.ios-overlay-sheet.is-closing > .ios-dialog[role="dialog"] {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  @media (forced-colors: active) {
+    html.theme-md3 .ios-overlay.ios-overlay-modal > .ios-dialog[role="dialog"][aria-modal="true"],
+    html.theme-md3 .ios-overlay.ios-overlay-sheet > .ios-dialog[role="dialog"][aria-modal="true"],
+    html.theme-md3 .ios-menu,
+    html.theme-md3 .ios-sort-menu,
+    html.theme-md3 div.ios-sort-menu[role="menu"],
+    html.theme-md3 .ios-filter-menu,
+    html.theme-md3 div.ios-filter-menu[role="menu"],
+    html.theme-md3 .source-select-menu,
+    html.theme-md3 .source-select-menu[data-overlay-popup],
+    html.theme-md3 .src-menu[role="menu"] {
+      border: 1px solid ButtonText !important;
+    }
+
+    html.theme-md3 .ios-overlay-sheet .ios-sheet-grip {
+      background: ButtonText;
+      opacity: 1;
+    }
+
+    html.theme-md3 .ios-dialog[data-confirm-dialog="true"] .ios-confirm-actions > .ios-button,
+    html.theme-md3 .ios-confirm-actions[data-confirm-dialog="true"] > .ios-button {
+      border: 1px solid ButtonText !important;
+    }
+
+    html.theme-md3 .ios-menu [role="menuitem"][aria-checked="true"],
+    html.theme-md3 .ios-menu [role="menuitem"][aria-selected="true"],
+    html.theme-md3 .ios-menu [role="menuitemradio"][aria-checked="true"],
+    html.theme-md3 .ios-menu [role="option"][aria-selected="true"],
+    html.theme-md3 div.ios-sort-menu[role="menu"] button[role="menuitemradio"][aria-checked="true"],
+    html.theme-md3 div.ios-filter-menu[role="menu"] > button[role="menuitemradio"][aria-checked="true"],
+    html.theme-md3 .source-select-list .source-select-option.ios-button[aria-selected="true"] {
+      background: Highlight !important;
+      color: HighlightText !important;
+    }
+  }
+}

@@ -1,0 +1,61 @@
+name: Setup FFmpeg and Chrome
+description: Resolve pre-installed FFmpeg (or install from cached mirror .deb) and Chrome/Chromium for browser playback and TV tests.
+
+inputs:
+  with-ffmpeg:
+    description: "Whether FFmpeg is required"
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Cache FFmpeg .deb packages
+      if: inputs.with-ffmpeg == 'true'
+      id: ffmpeg-cache
+      uses: actions/cache@v6
+      with:
+        path: ~/apt-ffmpeg-debs
+        key: apt-ffmpeg-ubuntu24-v1
+    - name: Resolve pre-installed FFmpeg & Chrome
+      shell: bash
+      run: |
+        install_ffmpeg_from_mirror() {
+          mkdir -p ~/apt-ffmpeg-debs
+          sudo find /etc/apt/sources.list.d -maxdepth 1 -type f ! -name 'ubuntu.sources' -delete
+          printf 'https://mirrors.tuna.tsinghua.edu.cn/ubuntu/\n' | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+          if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
+            sudo sed -i -E 's|^URIs:.*|URIs: https://mirrors.tuna.tsinghua.edu.cn/ubuntu/|g' /etc/apt/sources.list.d/ubuntu.sources
+          fi
+          if [ -f /etc/apt/sources.list ]; then
+            sudo sed -i -E 's|https?://[^/[:space:]]+/ubuntu/?|https://mirrors.tuna.tsinghua.edu.cn/ubuntu/|g' /etc/apt/sources.list
+          fi
+          sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::ForceIPv4=true -o Acquire::Retries=3 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get -o APT::Sandbox::User=root -o Dir::Cache::archives="$HOME/apt-ffmpeg-debs" -o Acquire::ForceIPv4=true -o Acquire::Retries=3 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 \
+            install -y --no-install-recommends ffmpeg
+          sudo rm -rf ~/apt-ffmpeg-debs/lock ~/apt-ffmpeg-debs/partial 2>/dev/null || true
+          sudo chown -R "$USER:$USER" ~/apt-ffmpeg-debs
+        }
+        if [ "${{ inputs.with-ffmpeg }}" = "true" ] && ! command -v ffmpeg >/dev/null 2>&1; then
+          if [ "${{ steps.ffmpeg-cache.outputs.cache-hit }}" = "true" ] && compgen -G "$HOME/apt-ffmpeg-debs/*.deb" >/dev/null; then
+            echo "Installing FFmpeg from cached .deb packages..."
+            if ! (sudo DEBIAN_FRONTEND=noninteractive dpkg --unpack ~/apt-ffmpeg-debs/*.deb && sudo DEBIAN_FRONTEND=noninteractive dpkg --configure -a); then
+              sudo DEBIAN_FRONTEND=noninteractive apt-get -f install -y || true
+              rm -rf ~/apt-ffmpeg-debs/*
+              install_ffmpeg_from_mirror
+            fi
+          else
+            install_ffmpeg_from_mirror
+          fi
+        fi
+        if [ -x /usr/bin/google-chrome ]; then
+          BROWSER="/usr/bin/google-chrome"
+        else
+          pnpm exec playwright-core install --with-deps chromium
+          BROWSER="$(node --input-type=module -e "import { chromium } from 'playwright-core'; console.log(chromium.executablePath())")"
+        fi
+        echo "Using browser: $BROWSER"
+        if [ "${{ inputs.with-ffmpeg }}" = "true" ]; then
+          echo "Using ffmpeg: $(command -v ffmpeg)"
+        fi
+        echo "BROWSER_EXECUTABLE=$BROWSER" >> "$GITHUB_ENV"

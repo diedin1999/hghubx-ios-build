@@ -1,0 +1,60 @@
+name: build-ios
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      # 以 HGhubX v3.8.2 为基座 + FVideoHub 离线下载模块
+      APPLE_DEVELOPMENT_TEAM: "ABCDE12345"
+      HGHUBX_SKIP_TYPECHECK: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.7.0
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | grep -E "iphoneos|iphonesimulator" || true
+          pnpm --version
+          node --version
+          rustc --version
+
+      - name: Install JS deps
+        run: pnpm install --frozen-lockfile
+
+      - name: Init iOS project
+        uses: ./.github/actions/setup-ios-project
+
+      - name: Build web assets
+        run: pnpm run build:web
+
+      - name: Build iOS app without signing
+        shell: bash
+        env:
+          APP_VERSION: "3.8.2"
+        run: bash scripts/build-ios-unsigned.sh "$APP_VERSION"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: artifacts/*.ipa
+          if-no-files-found: error

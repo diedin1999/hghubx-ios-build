@@ -1,0 +1,654 @@
+/* ===================================================================
+   iPhone Duo 实验性适配样式（iOS 27 HIG 满屏铺底 + 侧边悬浮液态玻璃竖栏）
+   仅在 html[data-ios-duo-pose] 激活时生效，普通直板机与关闭开关零影响。
+   真实 iOS 27 iPhone Duo 将时间与信号状态环排在右侧边安全区（--sar ≈ 76–84pt），
+   竖向胶囊居中嵌入该侧边安全带下方，不叠加二次缩进。
+   =================================================================== */
+
+/* —— 1. 悬浮液态玻璃竖向导航栏（嵌入侧边安全带，与顶部时间/信号环同轴居中） —— */
+html[data-ios-duo-bar-edge="right"] .ios-mobile-nav,
+html[data-ios-duo-bar-edge="left"] .ios-mobile-nav {
+  inset-inline: auto;
+  top: 0;
+  bottom: 0;
+  padding: max(132px, calc(var(--sat, 0px) + 120px)) 0 max(18px, calc(var(--sab, 0px) + 12px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+html[data-ios-duo-bar-edge="right"] .ios-mobile-nav {
+  right: 0;
+  left: auto;
+  width: max(68px, var(--sar, 68px));
+}
+
+html[data-ios-duo-bar-edge="left"] .ios-mobile-nav {
+  left: 0;
+  right: auto;
+  width: max(68px, var(--sal, 68px));
+}
+
+/* 外屏横屏（右上圆孔前摄转至右下角）：竖向胶囊在圆孔上方紧贴留白 */
+html[data-ios-duo-pose="outer-land"] .ios-mobile-nav {
+  padding-top: max(14px, var(--sat, 12px));
+  padding-bottom: max(52px, calc(var(--sab, 0px) + 46px));
+  gap: 8px;
+}
+
+html[data-ios-duo-bar-edge="right"] .ios-mobile-nav .hg-glass,
+html[data-ios-duo-bar-edge="left"] .ios-mobile-nav .hg-glass {
+  width: 52px;
+  height: auto;
+  margin-inline: 0;
+  padding: 5px;
+  border-radius: 999px;
+}
+
+html[data-ios-duo-bar-edge="right"] .ios-mobile-nav .hg-drop,
+html[data-ios-duo-bar-edge="left"] .ios-mobile-nav .hg-drop {
+  display: none;
+}
+
+html[data-ios-duo-bar-edge="right"] .ios-mobile-nav-items,
+html[data-ios-duo-bar-edge="left"] .ios-mobile-nav-items {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: auto;
+}
+
+html[data-ios-duo-bar-edge="right"] .ios-mobile-nav .ios-mobile-nav-items > .ios-mobile-nav-item.ios-button,
+html[data-ios-duo-bar-edge="left"] .ios-mobile-nav .ios-mobile-nav-items > .ios-mobile-nav-item.ios-button {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  min-inline-size: 42px;
+  min-block-size: 42px;
+  padding: 0;
+  gap: 0;
+  border-radius: 999px;
+}
+
+html[data-ios-duo-pose="outer-land"] .ios-mobile-nav .ios-mobile-nav-items > .ios-mobile-nav-item.ios-button {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  min-inline-size: 36px;
+  min-block-size: 36px;
+}
+
+html[data-ios-duo-bar-edge="right"] .ios-mobile-nav .ios-mobile-nav-item > span,
+html[data-ios-duo-bar-edge="left"] .ios-mobile-nav .ios-mobile-nav-item > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html[data-ios-duo-bar-edge="right"] .ios-mobile-nav .ios-mobile-nav-item[aria-current="page"],
+html[data-ios-duo-bar-edge="left"] .ios-mobile-nav .ios-mobile-nav-item[aria-current="page"] {
+  background: radial-gradient(90% 110% at 50% 0%, rgb(255 252 246 / .36), rgb(244 241 235 / .12) 60%, rgb(240 109 95 / .14) 100%);
+  border: 1px solid rgb(244 241 235 / .34);
+  color: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / .22), inset 0 1px 0 rgb(255 252 246 / .72);
+}
+
+html.theme-light[data-ios-duo-bar-edge="right"] .ios-mobile-nav:not([data-over-video="true"]) .ios-mobile-nav-item[aria-current="page"],
+html.theme-light[data-ios-duo-bar-edge="left"] .ios-mobile-nav:not([data-over-video="true"]) .ios-mobile-nav-item[aria-current="page"] {
+  background: radial-gradient(90% 110% at 50% 0%, rgb(255 255 255 / .96), rgb(247 246 241 / .74) 65%, color-mix(in srgb, var(--p-accent) 10%, transparent) 100%);
+  border: 1px solid rgb(255 253 249 / .96);
+  color: var(--p-primary);
+  box-shadow: 0 4px 12px rgb(36 32 26 / .10), inset 0 1px 0 #fff;
+}
+
+/* 独立圆形搜索玻璃按钮（深色/视频上与浅色页分别对齐 .hg-glass 液态玻璃质感） */
+.ios-duo-search-orb.ios-button {
+  pointer-events: auto;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgb(244 241 235 / .15) 0%, rgb(244 241 235 / .04) 48%, rgb(244 241 235 / .08) 100%), rgb(28 26 24 / .56);
+  border: 1px solid rgb(244 241 235 / .24);
+  box-shadow: 0 14px 32px rgb(0 0 0 / .30), inset 0 1px 0 rgb(255 252 246 / .48), inset 0 -1px 0 rgb(244 241 235 / .14);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 16px)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur, 16px)) saturate(180%);
+  color: rgb(244 241 235 / .82);
+}
+
+.ios-duo-search-orb.ios-button[aria-current="page"] {
+  background: radial-gradient(90% 110% at 50% 0%, rgb(255 252 246 / .38), rgb(244 241 235 / .14) 60%, rgb(240 109 95 / .16) 100%), rgb(28 26 24 / .56);
+  border-color: rgb(244 241 235 / .44);
+  color: #fff;
+}
+
+html.theme-light .ios-mobile-nav:not([data-over-video="true"]) .ios-duo-search-orb.ios-button {
+  background: linear-gradient(180deg, rgb(252 251 248 / .80) 0%, rgb(247 246 241 / .58) 52%, rgb(242 239 233 / .68) 100%);
+  border-color: rgb(255 253 249 / .90);
+  box-shadow: 0 14px 30px rgb(36 32 26 / .12), inset 0 1px 0 #fff, inset 0 -1px 0 rgb(60 56 48 / .14);
+  color: rgb(37 36 31 / .74);
+}
+
+html.theme-light .ios-mobile-nav:not([data-over-video="true"]) .ios-duo-search-orb.ios-button[aria-current="page"] {
+  background: radial-gradient(90% 110% at 50% 0%, rgb(255 255 255 / .98), rgb(247 246 241 / .78) 65%, color-mix(in srgb, var(--p-accent) 10%, transparent) 100%);
+  border-color: rgb(255 253 249 / .98);
+  color: var(--p-primary);
+}
+
+:is(.plat-android, .plat-harmony, .plat-linux) .ios-mobile-nav .ios-duo-search-orb.ios-button {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:is(.plat-android, .plat-harmony, .plat-linux) .ios-mobile-nav .ios-duo-search-orb.ios-button:not([aria-current="page"]) {
+  background: linear-gradient(180deg, rgb(244 241 235 / .12) 0%, rgb(244 241 235 / .04) 52%, rgb(244 241 235 / .07) 100%), rgb(26 24 22 / .94);
+  box-shadow: 0 8px 20px rgb(0 0 0 / .24), inset 0 1px 0 rgb(255 252 246 / .36);
+}
+
+html.theme-light :is(.plat-android, .plat-harmony, .plat-linux) .ios-mobile-nav:not([data-over-video="true"]) .ios-duo-search-orb.ios-button:not([aria-current="page"]) {
+  background: linear-gradient(180deg, rgb(255 254 252 / .96) 0%, rgb(246 244 239 / .94) 100%);
+  box-shadow: 0 8px 20px rgb(36 32 26 / .10), inset 0 1px 0 #fff;
+}
+
+:is(.plat-android, .plat-harmony, .plat-ios, .plat-linux) .ios-mobile-nav[data-over-video="true"] .ios-duo-search-orb.ios-button,
+html.theme-transitioning .ios-mobile-nav .ios-duo-search-orb.ios-button {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:is(.plat-android, .plat-harmony, .plat-ios, .plat-linux) .ios-mobile-nav[data-over-video="true"] .ios-duo-search-orb.ios-button:not([aria-current="page"]) {
+  background: linear-gradient(180deg, rgb(244 241 235 / .13) 0%, rgb(244 241 235 / .04) 50%, rgb(244 241 235 / .07) 100%), rgb(24 22 20 / .86);
+}
+
+html[data-ios-duo-pose="outer-land"][data-ios-duo-bar-edge] .ios-mobile-nav > .ios-duo-search-orb.ios-button {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  min-inline-size: 40px;
+  min-block-size: 40px;
+}
+
+/* —— 2. 满屏铺底避让：仅在侧边安全区不足 68px 时补差值，绝不与原生 --sar 二次叠加 —— */
+html[data-ios-duo-bar-edge="right"] .mobile-feed-bottom-chrome {
+  padding-right: max(0px, calc(68px - var(--sar, 0px)));
+}
+html[data-ios-duo-bar-edge="left"] .mobile-feed-bottom-chrome {
+  padding-left: max(0px, calc(68px - var(--sal, 0px)));
+}
+
+/* 播放页右侧点赞/收藏/评论/更多列移入侧边安全带（位于状态环下方、竖向胶囊上方），不遮挡视频画面 */
+html[data-ios-duo-bar-edge="right"] .player-root:not([data-duo-docked="true"]) .mobile-video-action-rail {
+  right: 0 !important;
+  left: auto;
+  width: max(68px, var(--sar, 68px));
+  bottom: calc(max(18px, var(--sab, 0px) + 12px) + 222px) !important;
+  gap: 8px;
+}
+
+html[data-ios-duo-bar-edge="left"] .player-root:not([data-duo-docked="true"]) .mobile-video-action-rail {
+  left: 0 !important;
+  right: auto !important;
+  width: max(68px, var(--sal, 68px));
+  bottom: calc(max(18px, var(--sab, 0px) + 12px) + 222px) !important;
+  gap: 8px;
+}
+
+html[data-ios-duo-pose="outer-land"][data-ios-duo-bar-edge="right"] .player-root:not([data-duo-docked="true"]) .mobile-video-action-rail,
+html[data-ios-duo-pose="outer-land"][data-ios-duo-bar-edge="left"] .player-root:not([data-duo-docked="true"]) .mobile-video-action-rail {
+  top: max(14px, var(--sat, 0px));
+  bottom: calc(max(52px, var(--sab, 0px) + 46px) + 184px) !important;
+  justify-content: center;
+  gap: 4px;
+}
+
+html[data-ios-duo-bar-edge="right"] .player-root:not([data-duo-docked="true"]) .mobile-video-action-rail > .ios-button,
+html[data-ios-duo-bar-edge="left"] .player-root:not([data-duo-docked="true"]) .mobile-video-action-rail > .ios-button {
+  min-width: 44px;
+  min-height: 44px;
+  gap: 2px;
+}
+
+/* 内屏横屏（924x650 / 760x680 等 <=680pt 高宽屏）保持与竖屏一致的纯文字计数展示，不被通用横屏矮屏规则藏掉计数与加上黑框 */
+html[data-ios-duo-pose]:not([data-ios-duo-pose="outer-land"]) .player-root .mobile-video-action-rail > .ios-button,
+html[data-split-mode^="side-"] .player-root .mobile-video-action-rail > .ios-button,
+html[data-size-class="medium"] .player-root .mobile-video-action-rail > .ios-button,
+html[data-size-class="expanded"] .player-root .mobile-video-action-rail > .ios-button {
+  width: auto;
+  height: auto;
+  min-width: 44px;
+  min-height: 44px;
+  gap: 2px;
+  border-radius: 0;
+  background: transparent;
+}
+
+html[data-ios-duo-pose]:not([data-ios-duo-pose="outer-land"]) .player-root .mobile-video-action-rail > .ios-button > span:last-child,
+html[data-split-mode^="side-"] .player-root .mobile-video-action-rail > .ios-button > span:last-child,
+html[data-size-class="medium"] .player-root .mobile-video-action-rail > .ios-button > span:last-child,
+html[data-size-class="expanded"] .player-root .mobile-video-action-rail > .ios-button > span:last-child {
+  display: block;
+}
+
+html[data-ios-duo-pose="outer-land"] .player-root:not([data-duo-docked="true"]) .mobile-video-action-rail > .ios-button {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  min-inline-size: 36px;
+  min-block-size: 36px;
+}
+html[data-ios-duo-pose="outer-land"] .player-root:not([data-duo-docked="true"]) .mobile-video-action-rail > .ios-button::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+/* 点赞列移入侧边安全带后，释放视频标题与标签区原本为操作列预留的 84px 右侧宽度 */
+html[data-ios-duo-bar-edge="right"] .player-root:not([data-duo-docked="true"]) .mobile-video-meta-copy {
+  margin-right: 0;
+  padding-right: calc(max(var(--sar, 0px), 68px) + 16px);
+}
+
+html[data-ios-duo-bar-edge="left"] .player-root:not([data-duo-docked="true"]) .mobile-video-meta-copy {
+  margin-right: 0;
+  padding-left: calc(max(var(--sal, 0px), 68px) + 16px);
+  padding-right: calc(var(--sar, 0px) + 16px);
+}
+
+/* 锁屏 / 解锁按钮与原操作列互换位置：移出侧边安全带，置于视频画布右侧原操作列锚点 */
+html[data-ios-duo-bar-edge="right"] .player-root:not(.fs-landscape):not([data-duo-docked="true"]) .mobile-clean-lock.ios-button,
+html[data-ios-duo-bar-edge="right"] .player-root:not(.fs-landscape):not([data-duo-docked="true"]) [data-playback-unlock] {
+  right: calc(max(var(--sar, 0px), 68px) + 16px) !important;
+  left: auto;
+}
+
+html[data-ios-duo-bar-edge="left"] .player-root:not(.fs-landscape):not([data-duo-docked="true"]) .mobile-clean-lock.ios-button,
+html[data-ios-duo-bar-edge="left"] .player-root:not(.fs-landscape):not([data-duo-docked="true"]) [data-playback-unlock] {
+  left: calc(max(var(--sal, 0px), 68px) + 16px) !important;
+  right: auto !important;
+}
+
+html[data-ios-duo-bar-edge="right"] .player-root:not(.fs-immersive):not(.fs-landscape):not([data-duo-docked="true"]) .feed-mobile-top-tools:not(.is-inline) {
+  right: calc(max(var(--sar, 0px), 68px) + 12px) !important;
+}
+html[data-ios-duo-bar-edge="right"] .player-root:not(.fs-immersive):not(.fs-landscape):not([data-duo-docked="true"]) .feed-context-top-bar.has-inline-tools {
+  padding-right: calc(max(var(--sar, 0px), 68px) + 12px) !important;
+}
+
+html[data-ios-duo-bar-edge="right"] .duo-page-safe-pad {
+  padding-right: max(0px, calc(68px - var(--sar, 0px)));
+}
+html[data-ios-duo-bar-edge="left"] .duo-page-safe-pad {
+  padding-left: max(0px, calc(68px - var(--sal, 0px)));
+}
+
+/* 胶囊移至侧边后，释放非首页底部原本给底栏预留的 90px 留白 */
+html[data-ios-duo-bar-edge="right"] .plat-ios .ios-tab-active .ios-page > .scroll-y,
+html[data-ios-duo-bar-edge="left"] .plat-ios .ios-tab-active .ios-page > .scroll-y {
+  padding-bottom: calc(20px + var(--sab, 0px));
+}
+
+/* —— 3. 内屏展开 2/3+1/3 与书本半折 1/2+1/2 右侧玻璃停靠面板 —— */
+html[data-split-mode^="side-"] .player-root,
+html[data-ios-duo-split^="side-"] .player-root {
+  --duo-dock-motion: .26s cubic-bezier(.22, 1, .36, 1);
+}
+html[data-split-mode^="side-"] .player-root:not([data-orient-transition]) .feed-mobile-top-tools,
+html[data-ios-duo-split^="side-"] .player-root:not([data-orient-transition]) .feed-mobile-top-tools {
+  transition: right var(--duo-dock-motion), opacity .25s ease;
+}
+
+.duo-dock-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 38;
+  background: color-mix(in srgb, var(--p-s1) 86%, transparent);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(26px) saturate(170%);
+  border-left: 1px solid var(--ios-edge);
+  overflow: hidden;
+  box-shadow: -12px 0 36px rgb(0 0 0 / .28);
+  transform: translateX(100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--duo-dock-motion), opacity var(--duo-dock-motion);
+}
+
+:is(.plat-android, .plat-harmony, .plat-ios, .plat-linux) .duo-dock-panel,
+html.theme-transitioning .duo-dock-panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--ios-glass-solid, var(--p-bg));
+}
+
+html.theme-dynamic .duo-dock-panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--p-bg);
+  border-left-color: var(--p-outline-variant, var(--ios-edge));
+  box-shadow: var(--md3-elev-2, -6px 0 20px rgb(0 0 0 / .22));
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .duo-dock-panel {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--ios-glass-solid, var(--p-bg));
+  }
+}
+
+.duo-dock-panel.is-open {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.duo-dock-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: var(--sat, 0px);
+  padding-right: var(--sar, 0px);
+  padding-bottom: var(--sab, 0px);
+}
+
+html[data-ios-duo-bar-edge="right"] .duo-dock-inner {
+  padding-right: max(calc(var(--sar, 0px) + 6px), 74px);
+}
+
+/* 当面板已停靠展开时，左侧舞台的底部进度条、顶栏工具与操作列只需贴舞台自身边缘，不再重复让出右侧导航宽度 */
+.player-root[data-duo-docked="true"] .feed-left-stage {
+  --feed-sar: 0px;
+}
+.player-root[data-duo-docked="true"] .mobile-feed-bottom-chrome {
+  padding-right: 0;
+}
+.player-root[data-duo-docked="true"] .mobile-video-meta-copy {
+  margin-right: 0;
+  padding-right: calc(var(--feed-sar, var(--sar, 0px)) + 96px);
+}
+.player-root[data-duo-docked="true"] .feed-context-top-bar:not(.has-inline-tools) {
+  padding-right: 164px !important;
+}
+.player-root[data-duo-docked="true"] .feed-zoom-reset {
+  right: 12px !important;
+}
+.player-root[data-duo-docked="true"] .mobile-video-action-rail {
+  right: 12px !important;
+  width: auto;
+}
+.player-root[data-duo-docked="true"] .feed-mobile-top-tools:not(.is-inline) {
+  right: calc(var(--duo-panel-w, 0px) + var(--duo-hinge-gap, 0px) + 12px) !important;
+}
+
+/* —— 4. 坐姿半折（Seated / Laptop Flex Mode）：上半屏纯视频 + 下半屏深色播控台 —— */
+.duo-seated-deck {
+  color-scheme: dark;
+  --p-canvas: #121212;
+  --p-bg: #191919;
+  --p-s1: #242424;
+  --p-s2: #2d2d2d;
+  --p-s3: #373737;
+  --p-s4: #505050;
+  --p-on: #f4f1eb;
+  --p-mut: #c2bdb5;
+  --p-dim: #a59f97;
+  --p-primary: #f4f1eb;
+  --p-on-primary: #191919;
+  --p-accent: #ff8577;
+  --p-cyan: #5cc8ff;
+  --p-pc: #45302c;
+  --p-on-pc: #ffe1da;
+  --p-sec: #302a28;
+  --p-on-sec: #ffe1da;
+  --p-like: #ff8b79;
+  --p-star: #e8c078;
+  --p-success: #8bd3a0;
+  --p-danger: #ff928b;
+  --p-on-danger: #3b100d;
+  --p-hover: rgb(255 255 255 / .07);
+  --p-tint: rgb(240 109 95 / .16);
+  --ios-edge: rgb(255 255 255 / .14);
+  --ios-highlight: rgb(255 255 255 / .14);
+  --ios-glass: #242424;
+  --ios-glass-solid: var(--p-bg);
+  --ios-selected: #f4f1eb;
+  --glass-bg: rgb(36 35 33 / .76);
+  --glass-bg-strong: rgb(38 37 35 / .92);
+  --glass-card-bg: var(--p-s1);
+  --glass-edge: rgb(255 255 255 / .22);
+  --glass-shine: linear-gradient(135deg, rgb(255 255 255 / .22), transparent 42%);
+  --control-shadow: 0 2px 6px rgb(0 0 0 / .16), inset 0 1px 0 rgb(255 255 255 / .14);
+  --surface-shadow: 0 8px 24px rgb(0 0 0 / .14), inset 0 1px 0 rgb(255 255 255 / .14);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(100% - var(--duo-top-h, 50%) - var(--duo-hinge-gap, 0px));
+  z-index: 36;
+  background: #0b0d12;
+  color: #f8fafc;
+  border-top: 1px solid rgb(255 255 255 / .12);
+  display: flex;
+  flex-direction: column;
+  padding: 10px calc(var(--sar, 0px) + 16px) calc(var(--sab, 0px) + 10px) calc(var(--sal, 0px) + 16px);
+  gap: 8px;
+}
+
+html.theme-dynamic .duo-seated-deck {
+  --p-canvas: var(--dyn-video-canvas, #121212);
+  --p-bg: var(--dyn-video-bg, #191919);
+  --p-s1: var(--dyn-video-s1, #242424);
+  --p-s2: var(--dyn-video-s2, #2d2d2d);
+  --p-s3: var(--dyn-video-s3, #373737);
+  --p-s4: var(--dyn-video-s4, #505050);
+  --p-on: var(--dyn-video-on, #f4f1eb);
+  --p-mut: var(--dyn-video-mut, #c2bdb5);
+  --p-dim: var(--dyn-video-dim, #a59f97);
+  --p-primary: var(--dyn-video-accent, #f4f1eb);
+  --p-on-primary: var(--dyn-video-on-accent, #191919);
+  --p-accent: var(--dyn-video-accent, #ff8577);
+  --p-pc: var(--dyn-video-pc, #45302c);
+  --p-on-pc: var(--dyn-video-on-pc, #ffe1da);
+  --p-sec: var(--dyn-video-sec, #302a28);
+  --p-on-sec: var(--dyn-video-on-sec, #ffe1da);
+  --p-tertiary: var(--dyn-video-tertiary, #d8c8ff);
+  --p-on-tertiary: var(--dyn-video-on-tertiary, #1c1628);
+  --p-tc: var(--dyn-video-tc, var(--dyn-video-sec, #302a28));
+  --p-on-tc: var(--dyn-video-on-tc, var(--dyn-video-on-sec, #f4f1eb));
+  --p-outline: var(--dyn-video-outline, var(--dyn-video-edge, rgb(255 255 255 / .28)));
+  --p-outline-variant: var(--dyn-video-edge, rgb(255 255 255 / .14));
+  --p-danger: var(--dyn-video-danger, #ffb4ab);
+  --p-on-danger: var(--dyn-video-on-danger, #690005);
+  --p-danger-c: var(--dyn-video-danger-c, #93000a);
+  --p-on-danger-c: var(--dyn-video-on-danger-c, #ffdad6);
+  --p-inv-surface: var(--dyn-video-on, #f4f1eb);
+  --p-inv-on-surface: var(--dyn-video-bg, #191919);
+  --p-hover: var(--dyn-video-hover, rgb(255 255 255 / .07));
+  --p-tint: var(--dyn-video-tint, rgb(240 109 95 / .16));
+  --md3-state-hover: var(--dyn-video-hover, rgb(255 255 255 / .08));
+  --md3-state-pressed: var(--dyn-video-tint, rgb(255 255 255 / .12));
+  --ios-edge: var(--dyn-video-edge, rgb(255 255 255 / .14));
+  --ios-glass: var(--dyn-video-s1, #242424);
+  --ios-glass-solid: var(--dyn-video-bg, #191919);
+  --ios-selected: var(--dyn-video-accent, #f4f1eb);
+  --glass-bg: var(--dyn-video-nav-bg, rgb(36 35 33 / .76));
+  --glass-bg-strong: var(--dyn-video-nav-bg-solid, rgb(38 37 35 / .92));
+  --control-shadow: none;
+  --surface-shadow: none;
+  background: var(--dyn-video-canvas, #0b0d12);
+  color: var(--dyn-video-on, #f8fafc);
+  border-top-color: var(--dyn-video-edge, rgb(255 255 255 / .12));
+}
+
+html.theme-light .duo-seated-deck .article-body {
+  color: rgba(240, 242, 246, .88);
+}
+html.theme-light .duo-seated-deck .article-body blockquote {
+  background: rgba(255, 255, 255, .06);
+}
+html.theme-light:not(.theme-dynamic) .duo-seated-deck .spinner {
+  border-color: rgba(255, 255, 255, .22);
+  border-top-color: #fff;
+}
+html.theme-dynamic .duo-seated-deck .spinner {
+  border-color: var(--dyn-video-edge, rgba(255, 255, 255, .22));
+  border-top-color: var(--dyn-video-accent, #fff);
+}
+
+.duo-seated-transport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.duo-seated-actions {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  padding-block: 3px;
+  margin-block: -3px;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.duo-seated-actions::-webkit-scrollbar {
+  display: none;
+}
+
+.duo-seated-btn.ios-button {
+  position: relative;
+  flex: none;
+  height: 38px;
+  min-height: 38px !important;
+  min-block-size: 38px !important;
+  min-width: 38px;
+  min-inline-size: 38px !important;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / .12);
+  border: 1px solid rgb(255 255 255 / .16);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.duo-seated-btn.ios-button::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+}
+
+.duo-seated-btn.ios-button.is-active {
+  background: #fff;
+  color: #0b0d12;
+  border-color: #fff;
+}
+
+html.theme-dynamic .duo-seated-btn.ios-button {
+  background: var(--dyn-video-s2, #2d2d2d);
+  border-color: var(--dyn-video-edge, rgb(255 255 255 / .16));
+  color: var(--dyn-video-on, #f4f1eb);
+}
+
+html.theme-dynamic .duo-seated-btn.ios-button.is-active {
+  background: var(--dyn-video-pc, #45302c);
+  color: var(--dyn-video-on-pc, #ffe1da);
+  border-color: transparent;
+}
+
+/* 坐姿半折时上半屏保持纯净观影画面，隐藏冗余底部浮层 */
+.player-root[data-duo-seated="true"] .mobile-feed-bottom-chrome,
+.player-root[data-duo-seated="true"] .mobile-feed-bottom-scrim,
+.player-root[data-duo-seated="true"] .mobile-video-action-rail,
+html[data-split-mode="seated"] .player-root:not(.fs-immersive):not(.fs-landscape) .mobile-feed-bottom-chrome,
+html[data-split-mode="seated"] .player-root:not(.fs-immersive):not(.fs-landscape) .mobile-feed-bottom-scrim,
+html[data-split-mode="seated"] .player-root:not(.fs-immersive):not(.fs-landscape) .mobile-video-action-rail {
+  display: none;
+}
+
+/* —— 5. 书本半折（1/2+1/2）弹窗与 Toast 避开中央物理折痕 —— */
+html[data-split-mode="side-half"] .ios-overlay-modal,
+html[data-ios-duo-pose="inner-book"] .ios-overlay-modal {
+  justify-content: flex-end;
+  padding-right: calc(var(--sar, 0px) + 16px);
+}
+html[data-split-mode="side-half"][data-ios-duo-bar-edge="right"] .ios-overlay-modal,
+html[data-ios-duo-pose="inner-book"][data-ios-duo-bar-edge="right"] .ios-overlay-modal {
+  padding-right: max(calc(var(--sar, 0px) + 12px), 78px);
+}
+html[data-split-mode="side-half"] .ios-overlay-modal .ios-dialog,
+html[data-ios-duo-pose="inner-book"] .ios-overlay-modal .ios-dialog {
+  max-width: min(400px, calc(50% - var(--duo-hinge-gap, 0px) / 2 - 20px));
+}
+html[data-split-mode="side-half"] .ios-toast-host,
+html[data-ios-duo-pose="inner-book"] .ios-toast-host {
+  left: 25%;
+  max-width: min(360px, 44vw);
+}
+
+/* 「更多」底部弹层态保留原生状态区与侧栏避让；右侧抽屉态统一交给 viewport-layout.css 处理。 */
+html[data-sheet-mode="bottom"] .ios-overlay-sheet.playback-settings-overlay:not(.is-landscape-drawer):not(.is-side-drawer) {
+  --duo-more-left: var(--overlay-sal);
+  --duo-more-right: var(--overlay-sar);
+  --duo-more-start: calc(var(--overlay-gap) + var(--duo-more-left));
+  --duo-more-end: calc(var(--overlay-gap) + var(--duo-more-right));
+  padding: calc(var(--overlay-gap) + var(--overlay-sat)) 0 calc(var(--overlay-gap) + var(--sab));
+}
+html[data-sheet-mode="bottom"][data-ios-duo-bar-edge="left"] .ios-overlay-sheet.playback-settings-overlay:not(.is-landscape-drawer):not(.is-side-drawer) {
+  --duo-more-left: max(68px, var(--overlay-sal));
+}
+html[data-sheet-mode="bottom"][data-ios-duo-bar-edge="right"] .ios-overlay-sheet.playback-settings-overlay:not(.is-landscape-drawer):not(.is-side-drawer) {
+  --duo-more-right: max(68px, var(--overlay-sar));
+}
+html[data-sheet-mode="bottom"] .ios-overlay-sheet.playback-settings-overlay:not(.is-landscape-drawer):not(.is-side-drawer) .ios-dialog {
+  margin-left: var(--duo-more-start);
+  margin-right: var(--duo-more-end);
+  max-width: min(640px, 100% - var(--duo-more-start) - var(--duo-more-end));
+}
+html[data-split-mode^="side-"] .playback-settings-overlay .playback-settings-header,
+html[data-split-mode="seated"] .playback-settings-overlay .playback-settings-header,
+html[data-ios-duo-pose] .playback-settings-overlay .playback-settings-header {
+  padding-top: 14px;
+}
+html[data-split-mode^="side-"] .playback-settings-overlay .playback-settings-list,
+html[data-split-mode="seated"] .playback-settings-overlay .playback-settings-list,
+html[data-ios-duo-pose] .playback-settings-overlay .playback-settings-list {
+  padding-bottom: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-split-mode^="side-"] .player-root,
+  html[data-ios-duo-split^="side-"] .player-root {
+    --duo-dock-motion: 0s;
+  }
+  html[data-split-mode^="side-"] .ios-overlay-sheet.playback-settings-overlay.is-open .ios-dialog,
+  html[data-split-mode="seated"] .ios-overlay-sheet.playback-settings-overlay.is-open .ios-dialog,
+  html[data-ios-duo-pose] .ios-overlay-sheet.playback-settings-overlay.is-open .ios-dialog {
+    animation: none;
+  }
+}

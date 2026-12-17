@@ -1,0 +1,612 @@
+/* ===================================================================
+   Android Native Material Design 3 + M3 Expressive Navigation Chrome
+   Strictly scoped under html.theme-md3 (standard Android only).
+   Non-Android platforms (iOS/macOS/Windows/Linux/HarmonyOS) and Android TV
+   never attach html.theme-md3 and stay 100% untouched.
+   Plain CSS2.1 selectors only (Chrome 66+ / Safari 13+ safe); zero backdrop-filter (#240).
+   =================================================================== */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* —— 1. Edge-to-Edge MD3 / M3 Expressive Bottom Navigation Bar —— */
+  html.theme-md3 .hg-tabbar.ios-mobile-nav {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    padding-bottom: var(--native-sab, 0px);
+    padding-bottom: max(var(--native-sab, 0px), env(safe-area-inset-bottom, 0px));
+    pointer-events: auto;
+    background: var(--md-sys-color-surface-container, var(--p-s2));
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    contain: layout style paint;
+    transition: opacity 250ms ease;
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .hg-glass,
+  html.theme-md3 .plat-android .hg-tabbar.ios-mobile-nav .hg-glass,
+  html.theme-md3 .hg-tabbar.ios-mobile-nav:not([data-over-video="true"]) .hg-glass,
+  html.theme-md3 .plat-android .hg-tabbar.ios-mobile-nav:not([data-over-video="true"]) .hg-glass {
+    width: 100%;
+    max-width: none;
+    height: 68px;
+    margin: 0;
+    padding: 0;
+    padding-left: var(--sal, 0px);
+    padding-right: var(--sar, 0px);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* Hide iOS liquid-glass sliding bubble and pointer glow under native MD3 */
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .hg-drop,
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-nav-glow {
+    display: none;
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-items {
+    width: 100%;
+    max-width: 600px;
+    margin-inline: auto;
+    height: 100%;
+  }
+
+  /* CRITICAL contract (scripts/test-duo-layout.mjs:139-155):
+     NEVER set background-image, box-shadow, or border on .ios-mobile-nav-item directly.
+     High specificity also shields nav items from general .ios-button rules in md3-controls.css. */
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-items > .ios-mobile-nav-item,
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-items > .ios-mobile-nav-item.ios-button,
+  html.theme-md3 .hg-tabbar.ios-mobile-nav:not([data-over-video="true"]) .ios-mobile-nav-items > .ios-mobile-nav-item,
+  html.theme-md3 .hg-tabbar.ios-mobile-nav:not([data-over-video="true"]) .ios-mobile-nav-items > .ios-mobile-nav-item[aria-current="page"],
+  html.theme-md3 .hg-tabbar.ios-mobile-nav:not([data-over-video="true"]) .ios-mobile-nav-items > .ios-mobile-nav-item[data-preview="true"],
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-items > .ios-mobile-nav-item.ios-button:not(:disabled):active,
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-items > .ios-mobile-nav-item.ios-button:not(:disabled):hover {
+    min-height: 0;
+    gap: 4px;
+    padding: 8px 4px 10px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    background-image: none;
+    box-shadow: none;
+    opacity: 1;
+    scale: 1;
+    transform: none;
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  /* Suppress Button-level ripple on nav items; ripple lives strictly inside .md3-nav-indicator */
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item > .md3-ripple-host {
+    display: none;
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item:focus-visible {
+    outline: 2px solid var(--md-sys-color-primary, var(--p-primary));
+    outline-offset: -4px;
+    border-radius: var(--md-sys-shape-corner-large, 16px);
+  }
+
+  /* Official MD3 64x32px Active Indicator Pill centered strictly behind the icon */
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .md3-nav-indicator {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 32px;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    overflow: hidden;
+    flex-shrink: 0;
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .md3-nav-indicator::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: inherit;
+    background: var(--md-sys-color-secondary-container, var(--p-sec));
+    opacity: 0;
+    transform: scaleX(0.35);
+    pointer-events: none;
+    z-index: 0;
+    transition:
+      transform 280ms var(--md-sys-motion-easing-emphasized-decelerate, cubic-bezier(0.05, 0.7, 0.1, 1)),
+      opacity 180ms ease;
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .md3-nav-indicator > svg,
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .md3-nav-indicator > span:not(.md3-ripple-host) {
+    position: relative;
+    z-index: 1;
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .md3-nav-indicator > .md3-ripple-host {
+    z-index: 2;
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item[aria-current="page"] .md3-nav-indicator,
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item[data-preview="true"] .md3-nav-indicator {
+    color: var(--md-sys-color-on-secondary-container, var(--p-on-sec));
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item[aria-current="page"] .md3-nav-indicator::before,
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item[data-preview="true"] .md3-nav-indicator::before {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .hg-glass[data-dragging="true"] .ios-mobile-nav-item[aria-current="page"]:not([data-preview="true"]) .md3-nav-indicator {
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .hg-glass[data-dragging="true"] .ios-mobile-nav-item[aria-current="page"]:not([data-preview="true"]) .md3-nav-indicator::before {
+    opacity: 0;
+    transform: scaleX(0.35);
+  }
+
+  /* Official MD3 Label Medium (12px / 16px / 500 -> 600 active) */
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .md3-nav-label {
+    font-size: var(--md-sys-typescale-label-medium-size, 12px);
+    line-height: var(--md-sys-typescale-label-medium-line-height, 16px);
+    letter-spacing: var(--md-sys-typescale-label-medium-tracking, 0.03em);
+    font-weight: var(--md-sys-typescale-label-medium-weight, 500);
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item[aria-current="page"] .md3-nav-label,
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item[data-preview="true"] .md3-nav-label {
+    font-weight: 600;
+    color: var(--md-sys-color-on-surface, var(--p-on));
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav .hg-glass[data-dragging="true"] .ios-mobile-nav-item[aria-current="page"]:not([data-preview="true"]) .md3-nav-label {
+    font-weight: var(--md-sys-typescale-label-medium-weight, 500);
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  /* Hover state layer inside indicator on pointer:fine (e.g. Android tablet + mouse/stylus) */
+  @media (hover: hover) and (pointer: fine) {
+    html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item:not([aria-current="page"]):hover .md3-nav-indicator::before {
+      opacity: 1;
+      transform: scaleX(1);
+      background: var(--md3-state-hover, var(--p-hover));
+    }
+  }
+
+  /* —— 2. Over-Video Always-Dark Monet Preservation (L166 + #240 zero blur) —— */
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] {
+    background: var(--dyn-video-nav-bg-solid, var(--dyn-video-s2, #1b1b1f));
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .hg-glass,
+  html.theme-md3 .plat-android .hg-tabbar.ios-mobile-nav[data-over-video="true"] .hg-glass {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .ios-mobile-nav-items > .ios-mobile-nav-item,
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .ios-mobile-nav-items > .ios-mobile-nav-item[aria-current="page"],
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .ios-mobile-nav-items > .ios-mobile-nav-item[data-preview="true"] {
+    background: transparent;
+    background-image: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--dyn-video-nav-mut, var(--dyn-video-mut, rgba(255, 255, 255, 0.74)));
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .md3-nav-indicator {
+    color: var(--dyn-video-nav-mut, var(--dyn-video-mut, rgba(255, 255, 255, 0.74)));
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .md3-nav-indicator::before {
+    background: var(--dyn-video-accent-container, var(--dyn-video-sec, rgba(255, 255, 255, 0.18)));
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .ios-mobile-nav-item[aria-current="page"] .md3-nav-indicator,
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .ios-mobile-nav-item[data-preview="true"] .md3-nav-indicator {
+    color: var(--dyn-video-on-accent-container, var(--dyn-video-on-sec, #ffffff));
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .md3-nav-label {
+    color: var(--dyn-video-nav-mut, var(--dyn-video-mut, rgba(255, 255, 255, 0.74)));
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .ios-mobile-nav-item[aria-current="page"] .md3-nav-label,
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .ios-mobile-nav-item[data-preview="true"] .md3-nav-label {
+    color: var(--dyn-video-nav-on, var(--dyn-video-on, #f4f1eb));
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .hg-glass[data-dragging="true"] .ios-mobile-nav-item[aria-current="page"]:not([data-preview="true"]) .md3-nav-indicator,
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .hg-glass[data-dragging="true"] .ios-mobile-nav-item[aria-current="page"]:not([data-preview="true"]) .md3-nav-label {
+    color: var(--dyn-video-nav-mut, var(--dyn-video-mut, rgba(255, 255, 255, 0.74)));
+  }
+
+  /* Compact horizontal layout for short landscape phones (height <= 520px, excluding rail) */
+  @media (max-height: 520px) and (orientation: landscape) {
+    html.theme-md3 .hg-tabbar.ios-mobile-nav:not([data-md3-rail="true"]) {
+      padding: 0;
+      padding-bottom: var(--native-sab, 0px);
+      padding-bottom: max(var(--native-sab, 0px), env(safe-area-inset-bottom, 0px));
+    }
+
+    html.theme-md3 .hg-tabbar.ios-mobile-nav:not([data-md3-rail="true"]) .hg-glass,
+    html.theme-md3 .plat-android .hg-tabbar.ios-mobile-nav:not([data-md3-rail="true"]) .hg-glass {
+      height: 52px;
+    }
+
+    html.theme-md3 .hg-tabbar.ios-mobile-nav:not([data-md3-rail="true"]) .ios-mobile-nav-items > .ios-mobile-nav-item {
+      flex-direction: row;
+      gap: 6px;
+      padding: 6px 4px;
+    }
+
+    html.theme-md3 .hg-tabbar.ios-mobile-nav:not([data-md3-rail="true"]) .md3-nav-indicator {
+      width: 44px;
+      height: 28px;
+    }
+  }
+
+  /* —— 3. Android Tablet / Foldable Medium & Expanded MD3 Navigation Rail (80px left) —— */
+  /* Note: `.md3-rail-shell[data-md3-rail="true"] > div:first-child` offset lives in @layer utilities
+     below so it cleanly outranks Tailwind `.inset-0` (`left: 0`). */
+  html.theme-md3 .md3-rail-shell[data-md3-rail="true"] .ios-tab-active .ios-page > .scroll-y {
+    padding-bottom: calc(32px + var(--sab, 0px)) !important;
+  }
+
+  html.theme-md3 .md3-rail-shell[data-md3-rail="true"] .ios-tab-active .scroll-edge-controls[data-inset="tab"] {
+    bottom: calc(var(--sab, 0px) + 20px);
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-md3-rail="true"] {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: auto;
+    width: calc(80px + var(--sal, 0px));
+    height: 100%;
+    padding: calc(var(--sat, 0px) + 12px) 0 12px var(--sal, 0px);
+    padding-bottom: max(var(--native-sab, 0px), env(safe-area-inset-bottom, 0px), 12px);
+    background: var(--md-sys-color-surface, var(--p-bg));
+    border-right: 1px solid var(--md-sys-color-outline-variant, var(--ios-edge));
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-md3-rail="true"][data-over-video="true"] {
+    background: var(--dyn-video-nav-bg-solid, var(--dyn-video-s1, #141418));
+    border-right-color: var(--dyn-video-edge, rgba(255, 255, 255, 0.12));
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-md3-rail="true"] .hg-glass,
+  html.theme-md3 .plat-android .hg-tabbar.ios-mobile-nav[data-md3-rail="true"] .hg-glass {
+    width: 80px;
+    height: 100%;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-md3-rail="true"] .ios-mobile-nav-items {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    height: auto;
+    max-width: none;
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-md3-rail="true"] .ios-mobile-nav-items > .ios-mobile-nav-item.ios-button {
+    flex-direction: column;
+    width: 100%;
+    min-height: 56px;
+    padding: 4px 2px;
+    gap: 4px;
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-md3-rail="true"] .ios-mobile-nav-items > .ios-mobile-nav-item svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  html.theme-md3 .hg-tabbar.ios-mobile-nav[data-md3-rail="true"] .md3-nav-indicator {
+    width: 56px;
+    height: 32px;
+  }
+
+  /* MD3 Navigation Rail / Drawer styling for .win-sidebar if rendered under html.theme-md3 */
+  html.theme-md3 .win-sidebar {
+    background: var(--md-sys-color-surface, var(--p-bg));
+    border-right: 1px solid var(--md-sys-color-outline-variant, var(--ios-edge));
+  }
+
+  html.theme-md3 .win-nav-item {
+    min-height: 52px;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+    font-size: var(--md-sys-typescale-label-large-size, 14px);
+    font-weight: 500;
+  }
+
+  html.theme-md3 .win-nav-item.is-selected,
+  html.theme-md3 .win-nav-item.is-selected:hover {
+    background: var(--md-sys-color-secondary-container, var(--p-sec));
+    color: var(--md-sys-color-on-secondary-container, var(--p-on-sec));
+    font-weight: 600;
+    box-shadow: none;
+  }
+
+  html.theme-md3 .win-sidebar.is-compact .win-nav-item {
+    min-height: 56px;
+    padding: 4px 0;
+  }
+
+  html.theme-md3 .win-sidebar.is-compact .win-nav-item.is-selected,
+  html.theme-md3 .win-sidebar.is-compact .win-nav-item.is-selected:hover {
+    background: transparent;
+  }
+
+  html.theme-md3 .win-sidebar.is-compact .win-nav-item.is-selected .win-nav-symbol {
+    width: 56px;
+    height: 32px;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background: var(--md-sys-color-secondary-container, var(--p-sec));
+    color: var(--md-sys-color-on-secondary-container, var(--p-on-sec));
+  }
+
+  /* —— 4. Native MD3 Top App Bar (Root Tabs: surface -> surface-container, zero hairline) —— */
+  html.theme-md3 .ios-page-heading {
+    min-height: calc(64px + var(--sat, 0px));
+    padding-top: calc(var(--sat, 0px) + 14px);
+    padding-bottom: 12px;
+    background: var(--md-sys-color-surface, var(--p-bg));
+    border-bottom: 0;
+    transition: background-color 200ms var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  html.theme-md3 .ios-page-heading.is-scrolled {
+    background: var(--md-sys-color-surface-container, var(--p-s2));
+    border-bottom: 0;
+    border-bottom-color: transparent;
+  }
+
+  html.theme-md3 .ios-page-title {
+    font-size: var(--md-sys-typescale-headline-small-size, 24px);
+    line-height: var(--md-sys-typescale-headline-small-line-height, 32px);
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--md-sys-color-on-surface, var(--p-on));
+  }
+
+  /* Profile top action icons -> borderless 40x40px MD3 Standard Icon Buttons */
+  html.theme-md3 .ios-profile-heading-actions {
+    gap: 4px;
+  }
+
+  html.theme-md3 .ios-page-heading .ios-profile-heading-actions .ios-icon-button,
+  html.theme-md3 .ios-page-heading .ios-profile-heading-actions .ios-icon-button.ios-button {
+    position: relative;
+    overflow: hidden;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    min-inline-size: 40px;
+    min-block-size: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background: transparent;
+    box-shadow: none;
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  html.theme-md3 .ios-page-heading .ios-profile-heading-actions .ios-icon-button.ios-button:not(:disabled):active {
+    scale: 1;
+    transform: none;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background-color: transparent;
+    background-image: none;
+  }
+
+  /* —— 5. Native MD3 Subpage Top App Bar (64dp, zero hairline, title-large, borderless icons) —— */
+  html.theme-md3 .ios-subpage-header {
+    --tab-fade-bg: var(--md-sys-color-surface, var(--p-bg));
+    background: var(--md-sys-color-surface, var(--p-bg));
+    border-bottom: 0;
+    transition: background-color 200ms var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  html.theme-md3 .ios-subpage-header.is-scrolled {
+    --tab-fade-bg: var(--md-sys-color-surface-container, var(--p-s2));
+    background: var(--md-sys-color-surface-container, var(--p-s2));
+    border-bottom: 0;
+  }
+
+  html.theme-md3 .ios-subpage-bar {
+    min-height: 64px;
+    gap: 8px;
+    padding-block: 8px;
+  }
+
+  html.theme-md3 .ios-nav-btn.ios-button,
+  html.theme-md3 .ios-subpage-header .ios-subpage-bar .ios-nav-btn.ios-button {
+    position: relative;
+    overflow: hidden;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    min-inline-size: 40px;
+    min-block-size: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background: transparent;
+    box-shadow: none;
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  /* Leading back navigation icon uses on-surface per MD3 Top App Bar spec */
+  html.theme-md3 .ios-subpage-header .ios-subpage-bar > .ios-nav-btn.ios-button:first-child {
+    color: var(--md-sys-color-on-surface, var(--p-on));
+  }
+
+  html.theme-md3 .ios-nav-btn.ios-button:not(:disabled):active,
+  html.theme-md3 .ios-subpage-header .ios-subpage-bar .ios-nav-btn.ios-button:not(:disabled):active {
+    scale: 1;
+    transform: none;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background-color: transparent;
+    background-image: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html.theme-md3 .ios-nav-btn.ios-button:not(:disabled):hover,
+    html.theme-md3 .ios-subpage-header .ios-subpage-bar .ios-nav-btn.ios-button:not(:disabled):hover,
+    html.theme-md3 .ios-page-heading .ios-profile-heading-actions .ios-icon-button.ios-button:not(:disabled):hover,
+    html.theme-md3.theme-dynamic .ios-page-heading .ios-profile-heading-actions .ios-icon-button.ios-button:not(:disabled):hover {
+      background-color: transparent;
+      border-color: transparent;
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+    }
+  }
+
+  /* Compact Top App Bars on short landscape phones */
+  @media (max-height: 520px) and (orientation: landscape) {
+    html.theme-md3 .ios-page-heading {
+      min-height: calc(48px + var(--sat, 0px));
+      padding-top: calc(var(--sat, 0px) + 6px);
+      padding-bottom: 6px;
+    }
+
+    html.theme-md3 .ios-page-title {
+      font-size: 20px;
+      line-height: 26px;
+    }
+
+    html.theme-md3 .ios-subpage-bar {
+      min-height: 48px;
+      padding-block: 4px;
+    }
+  }
+
+  /* —— 6. Accessibility Fallbacks (Reduced Motion / High Contrast / Forced Colors) —— */
+  @media (prefers-reduced-motion: reduce) {
+    html.theme-md3 .hg-tabbar.ios-mobile-nav,
+    html.theme-md3 .hg-tabbar.ios-mobile-nav .md3-nav-indicator,
+    html.theme-md3 .hg-tabbar.ios-mobile-nav .md3-nav-indicator::before,
+    html.theme-md3 .hg-tabbar.ios-mobile-nav .md3-nav-label,
+    html.theme-md3 .ios-page-heading,
+    html.theme-md3 .ios-subpage-header {
+      transition: none !important;
+    }
+
+    html.theme-md3 .hg-tabbar.ios-mobile-nav .md3-nav-indicator::before {
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    html.theme-md3 .hg-tabbar.ios-mobile-nav .hg-glass {
+      background: transparent !important;
+    }
+
+    html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item {
+      color: var(--md-sys-color-on-surface-variant, var(--p-mut)) !important;
+    }
+
+    html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item[aria-current="page"],
+    html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item[data-preview="true"] {
+      color: var(--md-sys-color-on-surface, var(--p-on)) !important;
+    }
+
+    html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item[aria-current="page"] .md3-nav-indicator::before,
+    html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item[data-preview="true"] .md3-nav-indicator::before {
+      border: 1px solid var(--md-sys-color-outline, var(--p-outline));
+    }
+
+    html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .ios-mobile-nav-item {
+      color: var(--dyn-video-nav-mut, var(--dyn-video-mut, #c2bdb5)) !important;
+    }
+
+    html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .ios-mobile-nav-item[aria-current="page"],
+    html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .ios-mobile-nav-item[data-preview="true"] {
+      color: var(--dyn-video-nav-on, var(--dyn-video-on, #f4f1eb)) !important;
+    }
+  }
+
+  @media (forced-colors: active) {
+    html.theme-md3 .hg-tabbar.ios-mobile-nav {
+      background: Canvas;
+      border-top: 1px solid ButtonText;
+    }
+
+    html.theme-md3 .hg-tabbar.ios-mobile-nav .hg-glass {
+      border: 0;
+    }
+
+    html.theme-md3 .hg-tabbar.ios-mobile-nav[data-md3-rail="true"] {
+      border-top: 0;
+      border-right: 1px solid ButtonText;
+    }
+
+    html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item[aria-current="page"],
+    html.theme-md3 .hg-tabbar.ios-mobile-nav[data-over-video="true"] .ios-mobile-nav-item[aria-current="page"] {
+      background: transparent;
+      color: CanvasText !important;
+    }
+
+    html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item[aria-current="page"] .md3-nav-indicator {
+      color: HighlightText;
+    }
+
+    html.theme-md3 .hg-tabbar.ios-mobile-nav .ios-mobile-nav-item[aria-current="page"] .md3-nav-indicator::before {
+      background: Highlight;
+      border: 1px solid Highlight;
+    }
+  }
+}
+
+@layer utilities {
+  /* Outrank Tailwind `.inset-0` (`left: 0`) so MainTabs clears the 80px MD3 Navigation Rail. */
+  html.theme-md3 .md3-rail-shell[data-md3-rail="true"] > div:first-child {
+    left: calc(80px + var(--sal, 0px));
+    --sal: 0px;
+  }
+
+  /* Outrank Tailwind utility classes (text-[17px], font-bold, bg-pc, text-on-pc) on subpage Top App Bars
+     while preserving .ios-subpage-bar > span.w-9 geometry (test-tag-pins.mjs:128) & div.flex-1 (test-rank-swipe.mjs:65). */
+  html.theme-md3 .ios-subpage-bar h1 {
+    font-size: var(--md-sys-typescale-title-large-size, 22px);
+    line-height: var(--md-sys-typescale-title-large-line-height, 28px);
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--md-sys-color-on-surface, var(--p-on));
+  }
+
+  html.theme-md3 .ios-subpage-bar > span.bg-pc {
+    background-color: transparent;
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+  }
+}

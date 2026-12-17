@@ -1,0 +1,855 @@
+/* ===================================================================
+   Android 原生 Material Design 3 + M3 Expressive (2025) 系统令牌层
+   严格限定于 `html.theme-md3` / `html.theme-dynamic`（标准版 Android），零影响非 Android 与 TV。
+   =================================================================== */
+
+@layer properties, theme, base, components, utilities;
+
+@layer base {
+  html.theme-dynamic {
+    --control-shadow: none;
+    --surface-shadow: none;
+    --ios-shadow: var(--md3-elev-3, 0 8px 24px rgb(0 0 0 / .24));
+    --p-shadow: var(--md3-elev-3, 0 8px 24px rgb(0 0 0 / .24));
+    --motion-glide: var(--md3-ease-emphasized, cubic-bezier(0.2, 0, 0, 1));
+    --motion-spring: var(--md3-ease-emphasized, cubic-bezier(0.2, 0, 0, 1));
+    --motion-spring-soft: var(--md3-ease-emphasized, cubic-bezier(0.2, 0, 0, 1));
+    --ios-spring: var(--md3-ease-emphasized, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  html.theme-dynamic ::selection {
+    background: var(--p-tint);
+    color: var(--p-on);
+  }
+}
+
+@layer components {
+  /* Legacy html.theme-dynamic base overrides (migrated from index.css / ios.css / scroll-edge-buttons.css
+     so non-Android & classic-mode Android pay zero bytes; placed ahead of html.theme-md3 rules to preserve
+     exact source-order cascade precedence). */
+  html.theme-dynamic .elev-1 { box-shadow: var(--md3-elev-1, 0 1px 2px rgba(0,0,0,.16), 0 4px 12px rgba(0,0,0,.1)); }
+  html.theme-dynamic .elev-2 { box-shadow: var(--md3-elev-2, 0 2px 6px rgba(0,0,0,.16), 0 10px 24px rgba(0,0,0,.12)); }
+  html.theme-dynamic .elev-3 { box-shadow: var(--md3-elev-3, 0 8px 28px rgba(0,0,0,.18)); }
+  html.theme-dynamic .spinner { border-color: var(--p-outline-variant, var(--ios-edge)); border-top-color: var(--p-primary); }
+  html.theme-dynamic input[type="range"].hg-range::-webkit-slider-runnable-track {
+    background: linear-gradient(to right, var(--p-primary) var(--fill, 0%), var(--p-s4) var(--fill, 0%));
+  }
+  html.theme-dynamic input[type="range"].hg-range::-webkit-slider-thumb {
+    background: var(--p-primary);
+    box-shadow: 0 0 0 2px var(--p-s1), var(--md3-elev-1, 0 1px 3px rgba(0,0,0,.22));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html.theme-dynamic .ios-button-primary:not(:disabled):hover,
+    html.theme-dynamic .ios-icon-button.ios-button-primary:not(:disabled):hover {
+      background-color: var(--p-primary);
+      background-color: color-mix(in srgb, var(--p-primary) 92%, var(--p-on-primary));
+      color: var(--p-on-primary);
+      border-color: transparent;
+      filter: none;
+    }
+    html.theme-dynamic .ios-button-danger:not(:disabled):hover {
+      background-color: var(--p-danger);
+      background-color: color-mix(in srgb, var(--p-danger) 92%, var(--p-on-danger));
+      color: var(--p-on-danger);
+    }
+    html.theme-dynamic .ios-button-secondary:not(:disabled):hover,
+    html.theme-dynamic .ios-icon-button:not(.ios-button-primary):not(.ios-dialog-header-close):not(.ios-inline-search-clear):not(.ios-search-clear):not(:disabled):hover {
+      background-color: var(--p-s2);
+      border-color: var(--p-outline, var(--ios-edge));
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+    }
+    html.theme-dynamic .ios-filter-pill:not(:disabled):hover,
+    html.theme-dynamic .ios-sort-pill:not(:disabled):hover,
+    html.theme-dynamic .ios-source-pill.ios-button:not(:disabled):hover,
+    html.theme-dynamic .ios-channel-tab:not(:disabled):hover {
+      background-color: var(--p-s1);
+      color: var(--p-on);
+      border-color: var(--p-outline, var(--ios-edge));
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+    }
+    html.theme-dynamic .ios-filter-pill[aria-pressed="true"]:not(:disabled):hover,
+    html.theme-dynamic .ios-sort-pill.is-active:not(:disabled):hover,
+    html.theme-dynamic .ios-channel-tab[aria-pressed="true"]:not(:disabled):hover,
+    html.theme-dynamic .ios-channel-tab[aria-selected="true"]:not(:disabled):hover,
+    html.theme-dynamic .ios-channel-tab.is-active:not(:disabled):hover {
+      background-color: var(--p-sec);
+      border-color: transparent;
+      color: var(--p-on-sec);
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+      filter: none;
+    }
+    html.theme-dynamic .ios-filter-menu button[aria-checked="true"]:not(:disabled):hover,
+    html.theme-dynamic .ios-sort-menu button[aria-checked="true"]:not(:disabled):hover {
+      background-color: var(--p-sec);
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+    }
+    html.theme-dynamic .ios-switch:not(:disabled):hover .ios-switch-track { border-color: var(--p-outline, var(--p-dim)); }
+    html.theme-dynamic .ios-switch:not(:disabled):hover .ios-switch-thumb { box-shadow: 0 0 0 8px var(--md3-state-hover, var(--p-hover)); }
+    html.theme-dynamic .ios-switch[data-state="on"]:not(:disabled):hover .ios-switch-track { border-color: var(--p-primary); filter: none; }
+    html.theme-dynamic .ios-switch[data-state="on"]:not(:disabled):hover .ios-switch-thumb { box-shadow: 0 0 0 8px var(--md3-state-primary-hover, var(--p-tint)); }
+  }
+
+  /* Material You dynamic color: tint player accents with dark-video Monet tones. */
+  html.theme-dynamic .hg-player-ui .spinner,
+  html.theme-dynamic .feed-left-stage .spinner,
+  html.theme-dynamic .post-player .spinner,
+  html.theme-dynamic [data-post-media] .spinner {
+    border-color: rgba(255, 255, 255, .22);
+    border-top-color: var(--dyn-video-accent, #fff);
+  }
+  html.theme-dynamic .feed-left-stage input[type="range"].hg-range::-webkit-slider-runnable-track,
+  html.theme-dynamic .post-player input[type="range"].hg-range::-webkit-slider-runnable-track {
+    background: linear-gradient(to right, var(--dyn-video-accent, #fff) var(--fill, 0%), rgba(255, 255, 255, .26) var(--fill, 0%));
+  }
+  html.theme-dynamic .feed-left-stage input[type="range"].hg-range::-webkit-slider-thumb,
+  html.theme-dynamic .post-player input[type="range"].hg-range::-webkit-slider-thumb {
+    background: var(--dyn-video-accent, #fff);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .55);
+  }
+
+  /* 1. MD3 Switch baseline under html.theme-dynamic */
+  html.theme-dynamic .ios-switch {
+    --switch-track-width: 52px;
+    --switch-thumb-size: 16px;
+    --switch-thumb-inset: 6px;
+    --switch-thumb-end-inset: 2px;
+    --switch-offset: 0px;
+  }
+  html.theme-dynamic .ios-switch[data-state="on"] {
+    --switch-thumb-size: 24px;
+    --switch-thumb-inset: 2px;
+    --switch-thumb-end-inset: 2px;
+    --switch-offset: calc(var(--switch-track-width) - 4px - var(--switch-thumb-size) - var(--switch-thumb-inset) - var(--switch-thumb-end-inset));
+  }
+  html.theme-dynamic .ios-switch-track {
+    height: 32px;
+    border: 2px solid var(--p-outline, var(--p-dim));
+    border-radius: 999px;
+    background: var(--p-s4);
+    box-shadow: none;
+  }
+  html.theme-dynamic .ios-switch-thumb {
+    border: 0;
+    background: var(--p-outline, var(--p-dim));
+    color: var(--p-s4);
+    box-shadow: none;
+    transition: transform .26s var(--motion-glide), background-color .16s ease, color .16s ease, border-color .16s ease;
+  }
+  html.theme-dynamic .ios-switch[data-state="on"] .ios-switch-track {
+    background: var(--p-primary);
+    border: 2px solid var(--p-primary);
+  }
+  html.theme-dynamic .ios-switch[data-state="on"] .ios-switch-thumb {
+    background: var(--p-on-primary);
+    color: var(--p-primary);
+    border: 0;
+    box-shadow: none;
+  }
+  html.theme-dynamic .ios-switch:not(:disabled):active .ios-switch-thumb {
+    scale: 1.35;
+    box-shadow: 0 0 0 8px var(--md3-state-primary-pressed, var(--p-tint));
+  }
+  html.theme-dynamic .ios-switch[data-state="on"]:not(:disabled):active .ios-switch-thumb {
+    scale: 1.14;
+    box-shadow: 0 0 0 8px var(--md3-state-primary-pressed, var(--p-tint));
+  }
+
+  /* 2. MD3 Flat Tonal Surfaces, Cards, Inputs, Search Bar & Sliders. */
+  html.theme-dynamic .ios-surface,
+  html.theme-dynamic .ios-setting-group,
+  html.theme-dynamic .ios-account-card,
+  html.theme-dynamic .ios-rank-row,
+  html.theme-dynamic .ios-collection-link,
+  html.theme-dynamic .ios-topic-card.ios-button {
+    background: var(--p-s1);
+    border: 1px solid var(--p-outline-variant, var(--ios-edge));
+    box-shadow: none;
+  }
+  html.theme-dynamic .ios-setting-group > :not(:last-child),
+  html.theme-dynamic .ios-settings-fields > :not(:last-child) {
+    border-bottom-color: var(--p-outline-variant, var(--ios-edge));
+  }
+  html.theme-dynamic .ios-input:not(.ios-inline-search-input) {
+    background: var(--p-s1);
+    border: 1px solid var(--p-outline, var(--ios-edge));
+    box-shadow: none;
+  }
+  html.theme-dynamic .ios-input:not(.ios-inline-search-input):focus,
+  html.theme-dynamic .ios-input:not(.ios-inline-search-input):focus-visible {
+    border-color: var(--p-primary);
+    box-shadow: 0 0 0 2px var(--md3-state-primary-pressed, var(--p-tint));
+  }
+  html.theme-dynamic .ios-input:not(.ios-inline-search-input):focus-visible {
+    outline: 2px solid var(--p-primary);
+    outline-offset: 2px;
+  }
+  html.theme-dynamic .ios-input[aria-invalid="true"] {
+    border-color: var(--p-danger);
+  }
+  html.theme-dynamic .ios-input[aria-invalid="true"]:focus,
+  html.theme-dynamic .ios-input[aria-invalid="true"]:focus-visible {
+    border-color: var(--p-danger);
+    box-shadow: 0 0 0 2px var(--p-danger-c, var(--p-tint));
+  }
+  html.theme-dynamic .ios-form.flex:not(.ios-auth-form) {
+    background: var(--p-s3);
+    border: 1px solid transparent;
+    box-shadow: none;
+  }
+  html.theme-dynamic .ios-form.flex:not(.ios-auth-form):focus-within {
+    border-color: var(--p-primary);
+    box-shadow: 0 0 0 2px var(--md3-state-primary-pressed, var(--p-tint));
+  }
+  html.theme-dynamic .ios-form.flex:not(.ios-auth-form) > .ios-input,
+  html.theme-dynamic .ios-form.flex:not(.ios-auth-form) > .ios-input:focus,
+  html.theme-dynamic .ios-form.flex:not(.ios-auth-form) > .ios-input:focus-visible {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    outline: none;
+  }
+  html.theme-dynamic .ios-inline-search {
+    background: var(--p-s3);
+    border: 1px solid transparent;
+    box-shadow: none;
+  }
+  html.theme-dynamic .ios-inline-search:focus-within {
+    background: var(--p-s3);
+    border-color: var(--p-primary);
+    box-shadow: 0 0 0 2px var(--md3-state-primary-pressed, var(--p-tint));
+  }
+  html.theme-dynamic .ios-settings-range::-webkit-slider-runnable-track { box-shadow: none; }
+  html.theme-dynamic .ios-settings-range::-webkit-slider-thumb {
+    background: var(--p-primary);
+    border: 2px solid var(--p-s1);
+    box-shadow: var(--md3-elev-1, 0 1px 3px rgb(0 0 0 / .22));
+  }
+  html.theme-dynamic .ios-settings-range::-moz-range-track { box-shadow: none; }
+  html.theme-dynamic .ios-settings-range::-moz-range-thumb {
+    background: var(--p-primary);
+    border: 2px solid var(--p-s1);
+    box-shadow: var(--md3-elev-1, 0 1px 3px rgb(0 0 0 / .22));
+  }
+
+  /* 3. MD3 Buttons, State Layer Press Feedback, Segmented Button & Filter Chips. */
+  html.theme-dynamic .ios-button:not(:disabled):not([data-card]):not(.ios-overlay-backdrop):not(.ios-switch):active {
+    opacity: 1;
+    background-image: linear-gradient(var(--md3-press-layer, var(--md3-state-pressed, var(--p-hover))), var(--md3-press-layer, var(--md3-state-pressed, var(--p-hover))));
+  }
+  html.theme-dynamic .ios-setting-group .ios-settings-row.ios-button:not(:disabled):active,
+  html.theme-dynamic .ios-setting-group > button.ios-button:not(:disabled):active,
+  html.theme-dynamic .ios-settings-section .ios-settings-trigger.ios-button:not(:disabled):active {
+    background-color: transparent;
+  }
+  html.theme-dynamic .ios-button-secondary,
+  html.theme-dynamic .ios-icon-button {
+    background-color: var(--p-s2);
+    color: var(--p-on);
+    border: 1px solid var(--p-outline-variant, var(--ios-edge));
+    box-shadow: none;
+  }
+  html.theme-dynamic .ios-button-primary,
+  html.theme-dynamic .ios-icon-button.ios-button-primary {
+    --md3-press-layer: var(--md3-state-on-primary-pressed, rgb(255 255 255 / .12));
+    background-color: var(--p-primary);
+    color: var(--p-on-primary);
+    border-color: transparent;
+    box-shadow: none;
+  }
+  html.theme-dynamic .ios-button-danger {
+    --md3-press-layer: var(--md3-state-on-primary-pressed, rgb(255 255 255 / .12));
+    background-color: var(--p-danger);
+    color: var(--p-on-danger);
+    box-shadow: none;
+  }
+  html.theme-dynamic .ios-search-shortcut.ios-icon-button { color: var(--p-primary); }
+  html.theme-dynamic .ios-dialog-header-close.ios-icon-button,
+  html.theme-dynamic .ios-inline-search-clear.ios-icon-button,
+  html.theme-dynamic .ios-search-form > .ios-search-clear {
+    background-color: transparent;
+    border-color: transparent;
+    color: var(--p-mut);
+    box-shadow: none;
+  }
+  html.theme-dynamic .ios-channel-tab-arrow.ios-icon-button,
+  html.theme-dynamic .ios-shelf-arrow.ios-icon-button {
+    background-color: var(--p-s2);
+    border: 1px solid var(--p-outline-variant, var(--ios-edge));
+    box-shadow: var(--md3-elev-1, 0 1px 3px rgb(0 0 0 / .16));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html.theme-dynamic .ios-segmented {
+    background: var(--p-s2);
+    border: 1px solid var(--p-outline, var(--ios-edge));
+    box-shadow: none;
+  }
+  html.theme-dynamic .ios-segmented-indicator {
+    background: var(--p-sec);
+    border-color: transparent;
+    box-shadow: none;
+  }
+  html.theme-dynamic .ios-segmented-items > [aria-pressed="true"] {
+    color: var(--p-on-sec) !important;
+  }
+  html.theme-dynamic .ios-filter-pill,
+  html.theme-dynamic .ios-sort-pill,
+  html.theme-dynamic .ios-source-pill.ios-button,
+  html.theme-dynamic .ios-channel-tab {
+    background-color: var(--p-s1);
+    border: 1px solid var(--p-outline-variant, var(--ios-edge));
+    color: var(--p-mut);
+    box-shadow: none;
+  }
+  html.theme-dynamic .ios-source-pill.ios-button,
+  html.theme-dynamic .ios-post-action.ios-filter-pill {
+    color: var(--p-on);
+  }
+  html.theme-dynamic .ios-filter-pill[aria-pressed="true"],
+  html.theme-dynamic .ios-post-action.ios-filter-pill[aria-pressed="true"],
+  html.theme-dynamic .ios-sort-pill.is-active,
+  html.theme-dynamic .ios-channel-tab[aria-pressed="true"],
+  html.theme-dynamic .ios-channel-tab[aria-selected="true"],
+  html.theme-dynamic .ios-channel-tab.is-active {
+    background-color: var(--p-sec);
+    border-color: transparent;
+    color: var(--p-on-sec);
+    box-shadow: none;
+  }
+  html.theme-dynamic .tag-pin-pill[data-pinned="true"][data-pin-surface="group"],
+  html.theme-dynamic .tag-pin-pill[data-following="true"] {
+    background-color: var(--p-pc);
+    border-color: var(--p-primary);
+    color: var(--p-on-pc);
+  }
+  html.theme-dynamic .ios-settings-rail-item.ios-button[aria-current="location"],
+  html.theme-dynamic .ios-settings-rail-item.ios-button[aria-current="page"],
+  html.theme-dynamic .ios-settings-rail-item.ios-button[aria-selected="true"] {
+    background-color: var(--p-sec);
+    border-color: transparent;
+    color: var(--p-on-sec);
+  }
+  html.theme-dynamic .ios-history-chip-remove {
+    border-color: var(--p-outline-variant, var(--ios-edge));
+    background: var(--p-s2);
+    box-shadow: var(--md3-elev-1, none);
+  }
+
+  /* 4. MD3 Bottom Navigation Bar baseline under html.theme-dynamic */
+  html.theme-dynamic .ios-mobile-nav .ios-nav-glow { display: none; }
+  html.theme-dynamic .ios-mobile-nav:not([data-over-video="true"]) .hg-glass,
+  html.theme-dynamic .plat-android .ios-mobile-nav:not([data-over-video="true"]) .hg-glass {
+    background: var(--p-s2);
+    border: 1px solid var(--p-outline-variant, var(--ios-edge));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--md3-elev-2, 0 4px 14px rgb(0 0 0 / .16));
+  }
+  html.theme-dynamic .ios-mobile-nav:not([data-over-video="true"]) .hg-drop > .ios-liquid-fill {
+    background: var(--p-sec);
+    border: 0;
+    box-shadow: none;
+  }
+  html.theme-dynamic .ios-mobile-nav:not([data-over-video="true"]) .ios-mobile-nav-item {
+    color: var(--p-mut);
+  }
+  html.theme-dynamic .ios-mobile-nav:not([data-over-video="true"]) .ios-mobile-nav-item[aria-current="page"],
+  html.theme-dynamic .ios-mobile-nav:not([data-over-video="true"]) .ios-mobile-nav-item[data-preview="true"] {
+    color: var(--p-on-sec);
+  }
+  html.theme-dynamic .ios-mobile-nav:not([data-over-video="true"]) .hg-glass[data-dragging="true"] .ios-mobile-nav-item[aria-current="page"]:not([data-preview="true"]) {
+    color: var(--p-mut);
+  }
+  html.theme-dynamic .ios-mobile-nav[data-over-video="true"] .hg-glass,
+  html.theme-dynamic .plat-android .ios-mobile-nav[data-over-video="true"] .hg-glass {
+    background: var(--dyn-video-nav-bg-solid, var(--dyn-video-s2, var(--p-s2)));
+    border: 1px solid var(--dyn-video-edge, var(--p-outline-variant, var(--ios-edge)));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--md3-elev-2, 0 4px 14px rgb(0 0 0 / .24));
+  }
+  html.theme-dynamic .ios-mobile-nav[data-over-video="true"] .hg-drop > .ios-liquid-fill {
+    background: var(--dyn-video-sec, var(--p-sec));
+    border: 0;
+    box-shadow: none;
+  }
+  html.theme-dynamic .ios-mobile-nav[data-over-video="true"] .ios-mobile-nav-item {
+    color: var(--dyn-video-mut, var(--dyn-video-nav-item, var(--p-mut)));
+  }
+  html.theme-dynamic .ios-mobile-nav[data-over-video="true"] .ios-mobile-nav-item[aria-current="page"],
+  html.theme-dynamic .ios-mobile-nav[data-over-video="true"] .ios-mobile-nav-item[data-preview="true"] {
+    color: var(--dyn-video-on-sec, var(--p-on-sec));
+  }
+  html.theme-dynamic .ios-mobile-nav[data-over-video="true"] .hg-glass[data-dragging="true"] .ios-mobile-nav-item[aria-current="page"]:not([data-preview="true"]) {
+    color: var(--dyn-video-mut, var(--dyn-video-nav-item, var(--p-mut)));
+  }
+
+  /* 5. MD3 Dialogs, Modal Bottom Sheets, Menus & Small FAB under html.theme-dynamic */
+  html.theme-dynamic .ios-dialog { border-radius: 28px; }
+  html.theme-dynamic .ios-dialog,
+  html.theme-dynamic .ios-overlay:not(.ios-overlay-guide) > .ios-dialog,
+  html.theme-dynamic .plat-android .ios-overlay:not(.ios-overlay-guide) > .ios-dialog,
+  html.theme-dynamic .ios-overlay.plat-android:not(.ios-overlay-guide) > .ios-dialog {
+    background: var(--p-s3);
+    border: 1px solid var(--p-outline-variant, var(--ios-edge));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--md3-elev-3, 0 8px 24px rgb(0 0 0 / .24));
+  }
+  html.theme-dynamic .ios-overlay:not(.ios-overlay-guide).is-open .ios-dialog,
+  html.theme-dynamic .ios-overlay-sheet.is-open .ios-dialog,
+  html.theme-dynamic .a-toast {
+    animation-timing-function: var(--md3-ease-emphasized-decel, cubic-bezier(0.05, 0.7, 0.1, 1));
+  }
+  html.theme-dynamic .ios-overlay:not(.ios-overlay-guide).is-closing .ios-dialog {
+    animation-timing-function: var(--md3-ease-emphasized-accel, cubic-bezier(0.3, 0, 0.8, 0.15));
+  }
+  html.theme-dynamic .ios-filter-menu,
+  html.theme-dynamic .ios-sort-menu,
+  html.theme-dynamic .plat-android .ios-filter-menu,
+  html.theme-dynamic .plat-android .ios-sort-menu,
+  html.theme-dynamic .ios-sort-menu.plat-android {
+    background: var(--p-s2);
+    border: 1px solid var(--p-outline-variant, var(--ios-edge));
+    border-radius: 12px;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--md3-elev-2, 0 4px 14px rgb(0 0 0 / .16));
+  }
+  html.theme-dynamic .ios-filter-menu button[aria-checked="true"],
+  html.theme-dynamic .ios-sort-menu button[aria-checked="true"],
+  html.theme-dynamic .ios-filter-menu .ios-filter-menu-any[aria-checked="true"] {
+    background: var(--p-sec);
+    color: var(--p-on-sec);
+  }
+  html.theme-dynamic .ios-filter-menu button:not(:disabled):active,
+  html.theme-dynamic .ios-sort-menu button:not(:disabled):active {
+    background-image: linear-gradient(var(--md3-state-pressed, var(--p-hover)), var(--md3-state-pressed, var(--p-hover)));
+  }
+
+  html.theme-dynamic .scroll-edge-btn.ios-button {
+    border-radius: 14px;
+    border: 0;
+    background: var(--p-pc);
+    color: var(--p-on-pc);
+    box-shadow: var(--md3-elev-2, 0 2px 8px rgb(0 0 0 / 0.2));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition:
+      background-color 0.18s var(--md3-ease-emphasized, cubic-bezier(0.2, 0, 0, 1)),
+      color 0.18s var(--md3-ease-emphasized, cubic-bezier(0.2, 0, 0, 1)),
+      transform 0.16s var(--md3-ease-emphasized, cubic-bezier(0.2, 0, 0, 1)),
+      opacity 0.16s ease;
+  }
+  html.theme-dynamic .scroll-edge-btn.ios-button:active {
+    background-image: linear-gradient(var(--md3-state-pressed, var(--p-hover)), var(--md3-state-pressed, var(--p-hover)));
+    transform: scale(0.94);
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    html.theme-dynamic .scroll-edge-btn.ios-button:hover {
+      background: var(--p-pc);
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+      border: 0;
+      color: var(--p-on-pc);
+      box-shadow: var(--md3-elev-3, 0 4px 12px rgb(0 0 0 / 0.24));
+    }
+  }
+  @media (prefers-contrast: more) {
+    html.theme-dynamic .scroll-edge-btn.ios-button {
+      border: 1px solid var(--p-outline, var(--p-on-pc));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html.theme-dynamic .ios-switch:not(:disabled):active .ios-switch-thumb,
+    html.theme-dynamic .ios-switch[data-state="on"]:not(:disabled):active .ios-switch-thumb {
+      scale: 1;
+    }
+  }
+  @media (forced-colors: active) {
+    html.theme-dynamic .ios-switch-track,
+    html.theme-dynamic .ios-switch-thumb {
+      background: Canvas;
+      border-color: ButtonText;
+      color: ButtonText;
+    }
+    html.theme-dynamic .ios-switch-thumb {
+      border: 1px solid ButtonText;
+      background: ButtonText;
+      color: Canvas;
+      box-shadow: none;
+    }
+    html.theme-dynamic .ios-switch[data-state="on"] .ios-switch-track {
+      background: Highlight;
+      border-color: Highlight;
+    }
+    html.theme-dynamic .ios-switch[data-state="on"] .ios-switch-thumb {
+      background: Canvas;
+      color: ButtonText;
+      border: 1px solid ButtonText;
+      box-shadow: none;
+    }
+    html.theme-dynamic .ios-switch:not(:disabled):active .ios-switch-thumb,
+    html.theme-dynamic .ios-switch[data-state="on"]:not(:disabled):active .ios-switch-thumb {
+      box-shadow: none;
+    }
+    html.theme-dynamic .ios-segmented-indicator { background: Highlight !important; }
+    html.theme-dynamic .ios-mobile-nav .ios-mobile-nav-item[aria-current="page"],
+    html.theme-dynamic .ios-mobile-nav[data-over-video="true"] .ios-mobile-nav-item[aria-current="page"],
+    html.theme-dynamic .ios-segmented-items > [aria-pressed="true"] {
+      background: Highlight;
+      color: HighlightText !important;
+    }
+    html.theme-dynamic .plat-android .ios-overlay:not(.ios-overlay-guide) > .ios-dialog,
+    html.theme-dynamic .ios-overlay.plat-android:not(.ios-overlay-guide) > .ios-dialog {
+      border: 1px solid ButtonText;
+    }
+  }
+
+  html.theme-md3 {
+    /* ── Shape Scale (Google Material 3 v34.0.21 + M3 Expressive) ── */
+    --md-sys-shape-corner-none: 0px;
+    --md-sys-shape-corner-extra-small: 4px;
+    --md-sys-shape-corner-small: 8px;
+    --md-sys-shape-corner-medium: 12px;
+    --md-sys-shape-corner-large: 16px;
+    --md-sys-shape-corner-large-increased: 20px;
+    --md-sys-shape-corner-extra-large: 28px;
+    --md-sys-shape-corner-extra-large-increased: 32px;
+    --md-sys-shape-corner-extra-extra-large: 48px;
+    --md-sys-shape-corner-full: 9999px;
+
+    /* ── Typeface Reference (Android Roboto + CJK 系统无衬线) ── */
+    --md-ref-typeface-brand: Roboto, "Noto Sans CJK SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    --md-ref-typeface-plain: Roboto, "Noto Sans CJK SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+
+    /* ── Typography Scale (Google MD3 15 级语义字阶) ── */
+    --md-sys-typescale-display-large-font: var(--md-ref-typeface-brand);
+    --md-sys-typescale-display-large-size: 3.5625rem;
+    --md-sys-typescale-display-large-line-height: 4rem;
+    --md-sys-typescale-display-large-weight: 400;
+    --md-sys-typescale-display-large-tracking: -0.015625rem;
+
+    --md-sys-typescale-display-medium-font: var(--md-ref-typeface-brand);
+    --md-sys-typescale-display-medium-size: 2.8125rem;
+    --md-sys-typescale-display-medium-line-height: 3.25rem;
+    --md-sys-typescale-display-medium-weight: 400;
+    --md-sys-typescale-display-medium-tracking: 0rem;
+
+    --md-sys-typescale-display-small-font: var(--md-ref-typeface-brand);
+    --md-sys-typescale-display-small-size: 2.25rem;
+    --md-sys-typescale-display-small-line-height: 2.75rem;
+    --md-sys-typescale-display-small-weight: 400;
+    --md-sys-typescale-display-small-tracking: 0rem;
+
+    --md-sys-typescale-headline-large-font: var(--md-ref-typeface-brand);
+    --md-sys-typescale-headline-large-size: 2rem;
+    --md-sys-typescale-headline-large-line-height: 2.5rem;
+    --md-sys-typescale-headline-large-weight: 400;
+    --md-sys-typescale-headline-large-tracking: 0rem;
+
+    --md-sys-typescale-headline-medium-font: var(--md-ref-typeface-brand);
+    --md-sys-typescale-headline-medium-size: 1.75rem;
+    --md-sys-typescale-headline-medium-line-height: 2.25rem;
+    --md-sys-typescale-headline-medium-weight: 400;
+    --md-sys-typescale-headline-medium-tracking: 0rem;
+
+    --md-sys-typescale-headline-small-font: var(--md-ref-typeface-brand);
+    --md-sys-typescale-headline-small-size: 1.5rem;
+    --md-sys-typescale-headline-small-line-height: 2rem;
+    --md-sys-typescale-headline-small-weight: 400;
+    --md-sys-typescale-headline-small-tracking: 0rem;
+
+    --md-sys-typescale-title-large-font: var(--md-ref-typeface-brand);
+    --md-sys-typescale-title-large-size: 1.375rem;
+    --md-sys-typescale-title-large-line-height: 1.75rem;
+    --md-sys-typescale-title-large-weight: 400;
+    --md-sys-typescale-title-large-tracking: 0rem;
+
+    --md-sys-typescale-title-medium-font: var(--md-ref-typeface-plain);
+    --md-sys-typescale-title-medium-size: 1rem;
+    --md-sys-typescale-title-medium-line-height: 1.5rem;
+    --md-sys-typescale-title-medium-weight: 500;
+    --md-sys-typescale-title-medium-tracking: 0.009375rem;
+
+    --md-sys-typescale-title-small-font: var(--md-ref-typeface-plain);
+    --md-sys-typescale-title-small-size: 0.875rem;
+    --md-sys-typescale-title-small-line-height: 1.25rem;
+    --md-sys-typescale-title-small-weight: 500;
+    --md-sys-typescale-title-small-tracking: 0.00625rem;
+
+    --md-sys-typescale-body-large-font: var(--md-ref-typeface-plain);
+    --md-sys-typescale-body-large-size: 1rem;
+    --md-sys-typescale-body-large-line-height: 1.5rem;
+    --md-sys-typescale-body-large-weight: 400;
+    --md-sys-typescale-body-large-tracking: 0.03125rem;
+
+    --md-sys-typescale-body-medium-font: var(--md-ref-typeface-plain);
+    --md-sys-typescale-body-medium-size: 0.875rem;
+    --md-sys-typescale-body-medium-line-height: 1.25rem;
+    --md-sys-typescale-body-medium-weight: 400;
+    --md-sys-typescale-body-medium-tracking: 0.015625rem;
+
+    --md-sys-typescale-body-small-font: var(--md-ref-typeface-plain);
+    --md-sys-typescale-body-small-size: 0.75rem;
+    --md-sys-typescale-body-small-line-height: 1rem;
+    --md-sys-typescale-body-small-weight: 400;
+    --md-sys-typescale-body-small-tracking: 0.025rem;
+
+    --md-sys-typescale-label-large-font: var(--md-ref-typeface-plain);
+    --md-sys-typescale-label-large-size: 0.875rem;
+    --md-sys-typescale-label-large-line-height: 1.25rem;
+    --md-sys-typescale-label-large-weight: 500;
+    --md-sys-typescale-label-large-tracking: 0.00625rem;
+
+    --md-sys-typescale-label-medium-font: var(--md-ref-typeface-plain);
+    --md-sys-typescale-label-medium-size: 0.75rem;
+    --md-sys-typescale-label-medium-line-height: 1rem;
+    --md-sys-typescale-label-medium-weight: 500;
+    --md-sys-typescale-label-medium-tracking: 0.03125rem;
+
+    --md-sys-typescale-label-small-font: var(--md-ref-typeface-plain);
+    --md-sys-typescale-label-small-size: 0.6875rem;
+    --md-sys-typescale-label-small-line-height: 1rem;
+    --md-sys-typescale-label-small-weight: 500;
+    --md-sys-typescale-label-small-tracking: 0.03125rem;
+
+    /* ── Motion Duration Scale ── */
+    --md-sys-motion-duration-short1: 50ms;
+    --md-sys-motion-duration-short2: 100ms;
+    --md-sys-motion-duration-short3: 150ms;
+    --md-sys-motion-duration-short4: 200ms;
+    --md-sys-motion-duration-medium1: 250ms;
+    --md-sys-motion-duration-medium2: 300ms;
+    --md-sys-motion-duration-medium3: 350ms;
+    --md-sys-motion-duration-medium4: 400ms;
+    --md-sys-motion-duration-long1: 450ms;
+    --md-sys-motion-duration-long2: 500ms;
+    --md-sys-motion-duration-long3: 550ms;
+    --md-sys-motion-duration-long4: 600ms;
+
+    /* ── Motion Easing (Chrome 66+ cubic-bezier 基线 + M3 Expressive 弹簧回退) ── */
+    --md-sys-motion-easing-linear: cubic-bezier(0, 0, 1, 1);
+    --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+    --md-sys-motion-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+    --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+    --md-sys-motion-easing-emphasized: cubic-bezier(0.3, 0, 0, 1);
+    --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+    --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --md-sys-motion-easing-expressive-fast-spatial: cubic-bezier(0.38, 1.21, 0.22, 1);
+    --md-sys-motion-easing-expressive-default-spatial: cubic-bezier(0.27, 1.06, 0.18, 1);
+    --md-sys-motion-easing-expressive-fast-effects: cubic-bezier(0.31, 0.94, 0.34, 1);
+    --md-sys-motion-easing-expressive-default-effects: cubic-bezier(0.34, 0.88, 0.34, 1);
+
+    /* ── Elevation Shadows (Dark 默认，双层 Key + Ambient) ── */
+    --md-sys-elevation-level0: none;
+    --md-sys-elevation-level1: 0 1px 2px 0 rgba(0, 0, 0, 0.42), 0 1px 3px 1px rgba(0, 0, 0, 0.28);
+    --md-sys-elevation-level2: 0 1px 2px 0 rgba(0, 0, 0, 0.46), 0 2px 6px 2px rgba(0, 0, 0, 0.30);
+    --md-sys-elevation-level3: 0 1px 3px 0 rgba(0, 0, 0, 0.50), 0 4px 8px 3px rgba(0, 0, 0, 0.34);
+    --md-sys-elevation-level4: 0 2px 3px 0 rgba(0, 0, 0, 0.52), 0 6px 10px 4px rgba(0, 0, 0, 0.36);
+    --md-sys-elevation-level5: 0 4px 4px 0 rgba(0, 0, 0, 0.56), 0 8px 12px 6px rgba(0, 0, 0, 0.40);
+
+    /* ── State Layer Opacities (Google Material 3 v34.0.21) ── */
+    --md-sys-state-hover-state-layer-opacity: 0.08;
+    --md-sys-state-focus-state-layer-opacity: 0.10;
+    --md-sys-state-pressed-state-layer-opacity: 0.10;
+    --md-sys-state-dragged-state-layer-opacity: 0.16;
+    --md-sys-state-disabled-content-opacity: 0.38;
+    --md-sys-state-disabled-container-opacity: 0.12;
+  }
+
+  html.theme-md3.theme-light {
+    --md-sys-elevation-level0: none;
+    --md-sys-elevation-level1: 0 1px 2px 0 rgba(0, 0, 0, 0.22), 0 1px 3px 1px rgba(0, 0, 0, 0.12);
+    --md-sys-elevation-level2: 0 1px 2px 0 rgba(0, 0, 0, 0.24), 0 2px 6px 2px rgba(0, 0, 0, 0.13);
+    --md-sys-elevation-level3: 0 1px 3px 0 rgba(0, 0, 0, 0.26), 0 4px 8px 3px rgba(0, 0, 0, 0.14);
+    --md-sys-elevation-level4: 0 2px 3px 0 rgba(0, 0, 0, 0.28), 0 6px 10px 4px rgba(0, 0, 0, 0.15);
+    --md-sys-elevation-level5: 0 4px 4px 0 rgba(0, 0, 0, 0.30), 0 8px 12px 6px rgba(0, 0, 0, 0.16);
+  }
+
+  /* M3 Expressive 弹簧物理渐进增强（Chromium 113+ / Safari 17.2+ 启用，老 WebView 保持 cubic-bezier） */
+  @supports (animation-timing-function: linear(0, 1)) {
+    html.theme-md3 {
+      /* fast spatial: damping 0.6, stiffness 800 */
+      --md-sys-motion-easing-expressive-fast-spatial: linear(
+        0, 0.0995, 0.3174, 0.5613, 0.7754, 0.9342, 1.0338, 1.0827, 1.0947, 1.0842,
+        1.0632, 1.0401, 1.0201, 1.0054, 0.9963, 0.992, 0.991, 0.9921, 0.9942, 0.9963, 1
+      );
+      /* default spatial: damping 0.8, stiffness 380 */
+      --md-sys-motion-easing-expressive-default-spatial: linear(
+        0, 0.0913, 0.2802, 0.4832, 0.6598, 0.7958, 0.8912, 0.9526, 0.9883, 1.0066,
+        1.014, 1.0151, 1.0131, 1.0101, 1.0071, 1.0046, 1.0027, 1.0014, 1.0005, 1.0001, 1
+      );
+      /* fast effects: damping 1.0, stiffness 3800 */
+      --md-sys-motion-easing-expressive-fast-effects: linear(
+        0, 0.1147, 0.3214, 0.5172, 0.6718, 0.7837, 0.8606, 0.9117, 0.9448, 0.9658,
+        0.979, 0.9872, 0.9923, 0.9954, 0.9972, 0.9983, 1
+      );
+      /* default effects: damping 1.0, stiffness 1600 */
+      --md-sys-motion-easing-expressive-default-effects: linear(
+        0, 0.1302, 0.3554, 0.5591, 0.7127, 0.8188, 0.8883, 0.9323, 0.9596, 0.9761,
+        0.986, 0.9919, 0.9953, 0.9973, 0.9985, 0.9991, 1
+      );
+    }
+  }
+
+  /* ── Base MD3 Surface & Typography Polish（绝不覆盖 #071218 冷启动锁与 #000 视频舞台） ── */
+  html.theme-md3:not([data-hg-launching]) body {
+    background: var(--md-sys-color-surface, var(--p-canvas));
+    color: var(--md-sys-color-on-surface, var(--p-on));
+    font-family: var(--md-ref-typeface-plain);
+  }
+
+  html.theme-md3 .elev-1 {
+    box-shadow: var(--md-sys-elevation-level1, var(--md3-elev-1));
+  }
+
+  html.theme-md3 .elev-2 {
+    box-shadow: var(--md-sys-elevation-level2, var(--md3-elev-2));
+  }
+
+  html.theme-md3 .elev-3 {
+    box-shadow: var(--md-sys-elevation-level3, var(--md3-elev-3));
+  }
+
+  /* ── MD3 Pointer-Origin Touch Ripple ── */
+  @keyframes md3-ripple-scale {
+    from {
+      transform: scale(0.18);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes md3-ripple-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: var(--md-sys-state-pressed-state-layer-opacity, 0.10);
+    }
+  }
+
+  html.theme-md3 .md3-ripple-host {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html.theme-md3 .md3-ripple-wave {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: radial-gradient(
+      closest-side,
+      currentColor 68%,
+      transparent 100%
+    );
+    opacity: var(--md-sys-state-pressed-state-layer-opacity, 0.10);
+    transform: scale(1);
+    transform-origin: center center;
+    animation:
+      md3-ripple-scale 380ms var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)) backwards,
+      md3-ripple-fade-in 105ms linear backwards;
+    transition: opacity 225ms linear;
+    will-change: transform, opacity;
+  }
+
+  html.theme-md3 .md3-ripple-wave.is-reduced {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: inherit;
+    background: currentColor;
+    transform: none;
+    animation: md3-ripple-fade-in 105ms linear backwards;
+  }
+
+  html.theme-md3 .md3-ripple-wave.is-fading {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html.theme-md3 .md3-ripple-wave {
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: auto !important;
+      height: auto !important;
+      border-radius: inherit;
+      background: currentColor;
+      transform: none;
+      animation: md3-ripple-fade-in 105ms linear backwards;
+    }
+  }
+
+  @media (forced-colors: active) {
+    html.theme-md3 .md3-ripple-host {
+      display: none;
+    }
+  }
+}
+
+@layer utilities {
+  /* MD3 Inverse Snackbar baseline (placed ahead of md3-feedback.css @layer utilities Snackbar rules). */
+  html.theme-dynamic .ios-toast-host > div {
+    background: var(--p-inv-surface, var(--p-s3));
+    color: var(--p-inv-on-surface, var(--p-on));
+    border: 0;
+    border-radius: 12px;
+    box-shadow: var(--md3-elev-3, 0 8px 24px rgb(0 0 0 / .24));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  html.theme-dynamic .ios-toast-host > div::before { display: none; }
+  html.theme-dynamic .ios-toast-host > div .text-on { color: var(--p-inv-on-surface, var(--p-on)); }
+  html.theme-dynamic .ios-toast-host > div .text-dim { color: var(--p-inv-on-surface, var(--p-mut)); opacity: .78; }
+  html.theme-dynamic .ios-toast-host > div .text-mint,
+  html.theme-dynamic .ios-toast-host > div .text-cyan,
+  html.theme-dynamic .ios-toast-host > div .text-amber,
+  html.theme-dynamic .ios-toast-host > div .text-neon,
+  html.theme-dynamic .ios-toast-host > div .text-danger {
+    color: var(--p-inv-primary, var(--p-inv-on-surface, var(--p-primary)));
+  }
+  html.theme-dynamic .ios-toast-host > div .bg-mint\/15,
+  html.theme-dynamic .ios-toast-host > div .bg-cyan\/15 {
+    background-color: transparent;
+    background-image: linear-gradient(var(--md3-state-primary-hover, transparent), var(--md3-state-primary-hover, transparent));
+  }
+  html.theme-dynamic .ios-toast-host > div .border-white\/10 {
+    border-color: var(--ios-edge);
+    border-color: color-mix(in srgb, var(--p-inv-on-surface, var(--p-on)) 20%, transparent);
+  }
+  html.theme-dynamic .ios-toast-host > div a,
+  html.theme-dynamic .ios-toast-host > div button,
+  html.theme-dynamic .ios-toast-host > div .ios-button {
+    color: var(--p-inv-primary, var(--p-inv-on-surface, var(--p-primary)));
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  html.theme-dynamic .ios-toast-host > div a:hover,
+  html.theme-dynamic .ios-toast-host > div button:not(:disabled):hover,
+  html.theme-dynamic .ios-toast-host > div button:not(:disabled):active {
+    background-image: linear-gradient(var(--md3-state-primary-pressed, var(--p-tint)), var(--md3-state-primary-pressed, var(--p-tint)));
+  }
+  @media (forced-colors: active) {
+    html.theme-dynamic .ios-toast-host > div {
+      background: Canvas;
+      color: CanvasText;
+      border: 1px solid ButtonText;
+      box-shadow: none;
+    }
+  }
+}

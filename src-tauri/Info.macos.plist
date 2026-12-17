@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- macOS 15 Sequoia+ requires Local Network permission description for LAN discovery and peer sync. -->
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>发现并连接同一局域网内的其他 HGhubX 设备，用于传输视频源、同步记录与跨设备接力</string>
+  <!-- Allow dual-GPU Intel MacBooks to stay on integrated graphics instead of forcing discrete GPU wakeup. -->
+  <key>NSSupportsAutomaticGraphicsSwitching</key>
+  <true/>
+</dict>
+</plist>

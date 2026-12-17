@@ -1,0 +1,120 @@
+/* Startup agreement owns the viewport; no application surface is mounted behind it. */
+.hg-agreement {
+  --sat:var(--native-sat,12px);
+  --sab:var(--native-sab,12px);
+  --sal:var(--native-sal,0px);
+  --sar:var(--native-sar,0px);
+  position:fixed; top:0; right:0; bottom:0; left:0; height:100%; height:100dvh; box-sizing:border-box; overflow:hidden; z-index:10000; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:calc(var(--native-sat,0px) + 12px) calc(var(--native-sar,0px) + 12px) calc(var(--native-sab,0px) + 12px) calc(var(--native-sal,0px) + 12px);
+  padding:max(12px,var(--native-sat,0px),env(safe-area-inset-top,0px)) max(12px,var(--native-sar,0px),env(safe-area-inset-right,0px)) max(12px,var(--native-sab,0px),env(safe-area-inset-bottom,0px)) max(12px,var(--native-sal,0px),env(safe-area-inset-left,0px));
+  background:var(--p-bg,#101113); color:var(--p-on,#f2f3f5); font-family:var(--font-sans,system-ui,sans-serif);
+}
+@supports (top:max(1px,2px)) {
+  .hg-agreement {
+    --sat:max(12px,var(--native-sat,0px),env(safe-area-inset-top,0px));
+    --sab:max(12px,var(--native-sab,0px),env(safe-area-inset-bottom,0px));
+    --sal:max(var(--native-sal,0px),env(safe-area-inset-left,0px));
+    --sar:max(var(--native-sar,0px),env(safe-area-inset-right,0px));
+  }
+}
+.hg-agreement-card { display:flex; flex-direction:column; width:100%; max-width:680px; flex:0 1 auto; max-height:820px; min-height:0; overflow:hidden; border:1px solid var(--ios-edge,rgba(128,128,128,.3)); border-radius:28px; background:var(--p-s1,#1c1e22); box-shadow:0 18px 60px rgba(0,0,0,.16); transition:opacity 160ms ease; }
+.hg-agreement[data-qlb-open="true"] .hg-agreement-card { opacity:.55; pointer-events:none; }
+.hg-agreement-header { padding:24px 24px 16px; flex:none; }
+.hg-agreement-header h1 { margin-top:8px; font-size:clamp(21px,4.7vw,26px); font-weight:700; line-height:1.35; outline:none; }
+.hg-agreement-summary { margin-top:10px; font-size:13px; line-height:1.65; color:var(--p-mut,#a9adb6); }
+.hg-agreement-scroll { min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:4px 24px 20px; scroll-padding:16px; flex:1 1 auto; }
+.hg-agreement-text section+section { margin-top:20px; }
+.hg-agreement-text h2 { font-size:15px; line-height:1.5; font-weight:700; margin-bottom:6px; }
+.hg-agreement-text p { font-size:14px; line-height:1.8; color:var(--p-mut,#a9adb6); overflow-wrap:break-word; word-break:break-word; overflow-wrap:anywhere; }
+.hg-agreement-text strong { font-weight:600; color:var(--p-on,#f2f3f5); }
+.hg-agreement-region { border:1px solid var(--ios-edge,rgba(128,128,128,.3)); background:var(--p-s2,#24272c); border-radius:16px; padding:14px; }
+.hg-agreement-footer { flex:none; padding:16px 24px 12px; border-top:1px solid var(--ios-edge,rgba(128,128,128,.3)); }
+.hg-agreement-check { display:flex; gap:10px; align-items:flex-start; min-height:44px; padding:4px 0 10px; cursor:pointer; font-size:12px; line-height:1.65; }
+.hg-agreement-check > input { flex:none; width:20px; height:20px; margin-top:2px; accent-color:var(--p-primary,#60cdff); }
+.hg-agreement-checkbox { position:relative; display:inline-flex; align-items:center; justify-content:center; flex:none; width:44px; height:44px; margin:-10px -6px -10px -10px; }
+.hg-agreement-checkbox input { position:absolute; top:0; right:0; bottom:0; left:0; width:100%; height:100%; margin:0; opacity:0; cursor:inherit; }
+.hg-agreement-checkbox-mark { display:grid; place-items:center; box-sizing:border-box; width:22px; height:22px; border:1.5px solid var(--p-mut,#a9adb6); border-radius:6px; background:var(--p-s2,#24272c); color:var(--p-on-primary,#101113); pointer-events:none; transition:background-color 120ms ease,border-color 120ms ease; }
+.hg-agreement-checkbox-mark svg { opacity:0; }
+.hg-agreement-checkbox input:checked + .hg-agreement-checkbox-mark { background:var(--p-primary,#60cdff); border-color:var(--p-primary,#60cdff); color:var(--p-on-primary,#101113); }
+.hg-agreement-checkbox input:checked + .hg-agreement-checkbox-mark svg { opacity:1; }
+.hg-agreement-checkbox input:focus + .hg-agreement-checkbox-mark { outline:2px solid var(--p-primary,#60cdff); outline-offset:2px; }
+@supports selector(:focus-visible) {
+  .hg-agreement-checkbox input:focus:not(:focus-visible) + .hg-agreement-checkbox-mark { outline:none; }
+}
+@media (forced-colors:active) {
+  .hg-agreement-checkbox input { position:static; width:22px; height:22px; opacity:1; accent-color:auto; }
+  .hg-agreement-checkbox-mark { display:none; }
+}
+html[data-legacy-flex-gap] .hg-agreement-checkbox { margin-right:6px; }
+.hg-agreement-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.hg-agreement-actions button { min-height:48px; flex:1 1 116px; border-radius:999px; padding:10px 16px; font:inherit; font-size:14px; font-weight:600; cursor:pointer; transition:opacity 140ms ease,background-color 140ms ease,border-color 140ms ease; }
+.hg-agreement-exit { border:1px solid var(--ios-edge,rgba(128,128,128,.3)); color:var(--p-on,#f2f3f5); background:var(--p-s2,#24272c); }
+.hg-agreement-accept { border:1px solid transparent; color:var(--p-on-primary,#101113); background:var(--p-primary,#60cdff); }
+.hg-agreement-actions button:disabled { opacity:.4; cursor:default; }
+.hg-agreement-actions button:not(:disabled):active { opacity:.75; }
+@media (pointer:fine) {
+  .hg-agreement-actions button { min-height:42px; }
+}
+@media (hover:hover) and (pointer:fine) {
+  .hg-agreement-exit:not(:disabled):hover { background:var(--p-s3,#2e3238); border-color:var(--p-s4,rgba(128,128,128,.5)); }
+  .hg-agreement-accept:not(:disabled):hover { opacity:.88; }
+}
+.hg-agreement :is(button,input,[tabindex="0"]):focus-visible { outline:2px solid var(--p-primary,#60cdff); outline-offset:3px; }
+.hg-agreement-footnote { margin-top:10px; text-align:center; font-size:11px; color:var(--p-mut,#a9adb6); }
+.hg-agreement-error { padding:8px 0; font-size:13px; line-height:1.6; color:var(--p-danger,#ff8585); }
+@media(max-height:680px) {
+  .hg-agreement-header { padding:16px 20px 10px; }
+  .hg-agreement-summary { margin-top:6px; }
+  .hg-agreement-scroll { padding:4px 20px 14px; }
+  .hg-agreement-footer { padding:10px 20px; }
+  .hg-agreement-check { padding:2px 0 8px; }
+  .hg-agreement-footnote { margin-top:6px; }
+}
+@media(max-width:380px) {
+  .hg-agreement-header { padding:18px 16px 12px; }
+  .hg-agreement-scroll { padding-inline:16px; }
+  .hg-agreement-footer { padding:12px 16px 10px; }
+  .hg-agreement-actions button { padding-inline:10px; font-size:13px; }
+}
+@media(max-height:560px) {
+  .hg-agreement-card { display:block; overflow-y:auto; overscroll-behavior:contain; }
+  .hg-agreement-scroll { max-height:none; overflow:visible; }
+  .hg-agreement-header { padding-top:16px; }
+}
+/* Material 3 dynamic color alignment */
+html.theme-dynamic .hg-agreement-card {
+  background: var(--p-s3, #24272c);
+  border-radius: 28px;
+  border: 1px solid var(--p-outline-variant, var(--ios-edge, rgba(128,128,128,.3)));
+  box-shadow: var(--md3-elev-3, 0 6px 20px rgba(0,0,0,.22));
+}
+html.theme-dynamic .hg-agreement-region {
+  background: var(--p-s1, #1c1e22);
+  border-color: var(--p-outline-variant, var(--ios-edge, rgba(128,128,128,.3)));
+}
+html.theme-dynamic .hg-agreement-footer {
+  border-top-color: var(--p-outline-variant, var(--ios-edge, rgba(128,128,128,.3)));
+}
+html.theme-dynamic .hg-agreement-checkbox-mark {
+  border-width: 2px;
+  border-color: var(--p-outline, var(--p-mut, #a9adb6));
+  background: transparent;
+}
+html.theme-dynamic .hg-agreement-exit {
+  background: transparent;
+  border-color: var(--p-outline, var(--ios-edge, rgba(128,128,128,.3)));
+  color: var(--p-primary, var(--p-on, #f2f3f5));
+}
+@media (hover:hover) and (pointer:fine) {
+  html.theme-dynamic .hg-agreement-exit:not(:disabled):hover {
+    background: var(--md3-state-hover, var(--p-hover, rgba(128,128,128,.08)));
+    border-color: var(--p-outline, var(--p-s4, rgba(128,128,128,.5)));
+  }
+}
+@media(prefers-reduced-motion:reduce) { .hg-agreement-card, .hg-agreement-actions button, .hg-agreement-checkbox-mark { transition:none; } }
+html[data-app-edition="tv"] .hg-agreement-scroll {
+  padding-bottom:1.5rem;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 calc(100% - 1.6rem),transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 calc(100% - 1.6rem),transparent 100%);
+}
+html[data-app-edition="tv"] .hg-agreement-actions button:disabled { opacity:.52; }

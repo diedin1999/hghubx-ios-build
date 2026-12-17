@@ -1,0 +1,24 @@
+.win-sidebar-bottom {
+  min-width: 0;
+}
+
+.win-account {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 12px;
+}
+
+.win-sidebar.is-compact .win-account {
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.win-sidebar-version {
+  display: block;
+  max-width: 100%;
+  padding: 2px 12px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

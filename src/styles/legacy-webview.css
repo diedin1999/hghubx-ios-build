@@ -1,0 +1,256 @@
+/* Layout fallbacks that need geometry or runtime theme values, not just a
+   syntax transform. Modern engines keep their existing materials and sizing. */
+*, *::before, *::after { box-sizing:border-box; }
+body { margin:0; }
+
+@supports not (width:min(100%,680px)) {
+  :root { --ios-page-inset:18px; }
+  .hg-launch-mark { width:132px; height:132px; }
+  .hg-launch-wordmark { font-size:32px; }
+  .hg-launch-footnote { bottom:36px; }
+  .hg-agreement-header h1 { font-size:24px; }
+  .ios-mobile-nav .hg-glass { width:100%; max-width:440px; }
+  .ios-row-card { width:var(--poster-row-w-legacy,150px); }
+  .video-details-sheet { height:72vh; max-height:680px; }
+  .playback-settings-sheet { max-height:80vh; }
+  .shortcuts-modal { max-height:78vh; }
+  .lan-fallback { max-height:86vh; }
+  .lan-peer-menu { max-height:72vh; }
+  .lan-handoff-picker { max-height:76vh; }
+  .lan-handoff-banner-host { width:calc(100vw - 24px); max-width:440px; }
+  .content-tag-menu { max-height:55vh; }
+  .content-tag-menu[data-expanded=true] { max-height:70vh; }
+  @media(min-height:667px) { .lan-peer-menu { max-height:480px; } }
+  @media(min-height:737px) { .lan-handoff-picker { max-height:560px; } }
+  @media(min-height:744px) { .shortcuts-modal { max-height:580px; } }
+  @media(min-height:775px) { .playback-settings-sheet { max-height:620px; } }
+  @media(min-height:838px) { .lan-fallback { max-height:720px; } }
+  .ios-overlay-sheet.is-landscape-drawer .ios-dialog,
+  .ios-overlay-sheet.is-side-drawer .ios-dialog,
+  html[data-sheet-mode="side-drawer"] .ios-overlay-sheet[data-sheet-variant="companion"] .ios-dialog,
+  html[data-sheet-mode="modal"] .ios-overlay-sheet[data-sheet-variant="companion"] .ios-dialog,
+  html[data-size-class="medium"] .ios-overlay-sheet[data-sheet-variant="companion"] .ios-dialog,
+  html[data-size-class="expanded"] .ios-overlay-sheet[data-sheet-variant="companion"] .ios-dialog { width:56%; max-width:380px; }
+  html[data-split-mode="side-half"] .ios-overlay-sheet[data-sheet-variant="companion"] .ios-dialog { width:48%; max-width:380px; }
+  .ios-overlay-sheet.is-landscape-drawer .video-details-sheet,
+  .ios-overlay-sheet.is-landscape-drawer .feed-comments-sheet,
+  .ios-overlay-sheet.is-landscape-drawer .feed-article-sheet,
+  .ios-overlay-sheet.is-landscape-drawer .playback-settings-sheet,
+  .ios-overlay-sheet.is-side-drawer .video-details-sheet,
+  .ios-overlay-sheet.is-side-drawer .feed-comments-sheet,
+  .ios-overlay-sheet.is-side-drawer .feed-article-sheet,
+  .ios-overlay-sheet.is-side-drawer .playback-settings-sheet,
+  html[data-sheet-mode="side-drawer"] .ios-overlay-sheet[data-sheet-variant="companion"] .video-details-sheet,
+  html[data-sheet-mode="side-drawer"] .ios-overlay-sheet[data-sheet-variant="companion"] .feed-comments-sheet,
+  html[data-sheet-mode="side-drawer"] .ios-overlay-sheet[data-sheet-variant="companion"] .feed-article-sheet,
+  html[data-sheet-mode="side-drawer"] .ios-overlay-sheet[data-sheet-variant="companion"] .playback-settings-sheet,
+  html[data-sheet-mode="side-drawer"] .ios-overlay-sheet[data-sheet-variant="companion"] .lan-handoff-picker,
+  html[data-sheet-mode="modal"] .ios-overlay-sheet[data-sheet-variant="companion"] .video-details-sheet,
+  html[data-sheet-mode="modal"] .ios-overlay-sheet[data-sheet-variant="companion"] .feed-comments-sheet,
+  html[data-sheet-mode="modal"] .ios-overlay-sheet[data-sheet-variant="companion"] .feed-article-sheet,
+  html[data-sheet-mode="modal"] .ios-overlay-sheet[data-sheet-variant="companion"] .playback-settings-sheet,
+  html[data-sheet-mode="modal"] .ios-overlay-sheet[data-sheet-variant="companion"] .lan-handoff-picker,
+  html[data-size-class="medium"] .ios-overlay-sheet[data-sheet-variant="companion"] .video-details-sheet,
+  html[data-size-class="medium"] .ios-overlay-sheet[data-sheet-variant="companion"] .feed-comments-sheet,
+  html[data-size-class="medium"] .ios-overlay-sheet[data-sheet-variant="companion"] .feed-article-sheet,
+  html[data-size-class="medium"] .ios-overlay-sheet[data-sheet-variant="companion"] .playback-settings-sheet,
+  html[data-size-class="medium"] .ios-overlay-sheet[data-sheet-variant="companion"] .lan-handoff-picker,
+  html[data-size-class="expanded"] .ios-overlay-sheet[data-sheet-variant="companion"] .video-details-sheet,
+  html[data-size-class="expanded"] .ios-overlay-sheet[data-sheet-variant="companion"] .feed-comments-sheet,
+  html[data-size-class="expanded"] .ios-overlay-sheet[data-sheet-variant="companion"] .feed-article-sheet,
+  html[data-size-class="expanded"] .ios-overlay-sheet[data-sheet-variant="companion"] .playback-settings-sheet,
+  html[data-size-class="expanded"] .ios-overlay-sheet[data-sheet-variant="companion"] .lan-handoff-picker { height:100%; max-height:none; }
+  html[data-sheet-mode="modal"] .ios-overlay-sheet[data-sheet-variant="dialog"] .ios-dialog,
+  html[data-size-class="medium"] .ios-overlay-sheet[data-sheet-variant="dialog"] .ios-dialog,
+  html[data-size-class="expanded"] .ios-overlay-sheet[data-sheet-variant="dialog"] .ios-dialog { width:100%; max-width:520px; max-height:100%; }
+  html[data-sheet-mode="modal"] .ios-overlay-sheet[data-sheet-variant="dialog"] .ios-dialog.ios-dialog-wide,
+  html[data-size-class="medium"] .ios-overlay-sheet[data-sheet-variant="dialog"] .ios-dialog.ios-dialog-wide,
+  html[data-size-class="expanded"] .ios-overlay-sheet[data-sheet-variant="dialog"] .ios-dialog.ios-dialog-wide { max-width:760px; }
+  html[data-split-mode="side-half"] .ios-overlay-sheet[data-sheet-variant="dialog"] .ios-dialog,
+  html[data-split-mode="side-half"] .ios-overlay-modal .ios-dialog { width:46%; max-width:440px; max-height:100%; }
+  .post-detail-media { height:48vh; max-height:420px; }
+  .post-detail-media.is-desktop { height:56vh; max-height:560px; }
+  @media(min-width:600px) and (min-height:560px) { .post-detail-media.is-mobile { height:52vh; max-height:480px; } }
+  html[data-size-class="medium"] .post-detail-media.is-mobile,
+  html[data-size-class="expanded"] .post-detail-media.is-mobile { height:52vh; max-height:480px; }
+  @media(max-height:520px) and (orientation:landscape) {
+    .post-detail-media, .post-detail-media.is-mobile, .post-detail-media.is-desktop { height:68vh; max-height:340px; }
+  }
+  html[data-short-landscape="true"] .post-detail-media,
+  html[data-short-landscape="true"] .post-detail-media.is-mobile,
+  html[data-short-landscape="true"] .post-detail-media.is-desktop { height:68vh; max-height:340px; }
+  @media(max-height:560px) {
+    .video-details-sheet { height:calc(100vh - 72px); max-height:none; }
+    .playback-settings-overlay .ios-dialog { width:56%; max-width:380px; }
+    .playback-settings-sheet { height:100%; max-height:none; }
+  }
+  @media(max-height:560px),(orientation:landscape) and (max-height:680px) {
+    .content-preference-overlay .ios-dialog { width:58vw; max-width:380px; }
+    .content-preference-overlay .content-tag-menu,
+    .content-preference-overlay .content-tag-menu[data-expanded=true] { height:100%; max-height:none; }
+  }
+  .mobile-hold-guide-heading, .mobile-hold-guide[data-compact=true] .mobile-hold-guide-heading { top:calc(var(--native-sat,0px) + 16px); }
+  .mobile-hold-guide-footer, .mobile-hold-guide[data-compact=true] .mobile-hold-guide-footer { bottom:calc(var(--native-sab,0px) + 18px + var(--hold-guide-bottom,0px)); }
+  .mobile-hold-guide .mobile-hold-guide-done.ios-button { width:100%; max-width:280px; }
+}
+@supports not (height:100dvh) {
+  .video-details-sheet { height:72vh; max-height:680px; }
+  .playback-settings-sheet { max-height:80vh; }
+  .shortcuts-modal { max-height:78vh; }
+  .lan-fallback { max-height:86vh; }
+  .lan-peer-menu { max-height:72vh; }
+  .lan-handoff-picker { max-height:76vh; }
+  .content-tag-menu { max-height:55vh; }
+  .content-tag-menu[data-expanded=true] { max-height:70vh; }
+  @media(min-height:667px) { .lan-peer-menu { max-height:480px; } }
+  @media(min-height:737px) { .lan-handoff-picker { max-height:560px; } }
+  @media(min-height:744px) { .shortcuts-modal { max-height:580px; } }
+  @media(min-height:775px) { .playback-settings-sheet { max-height:620px; } }
+  @media(min-height:838px) { .lan-fallback { max-height:720px; } }
+  .ios-overlay-sheet.is-landscape-drawer .video-details-sheet,
+  .ios-overlay-sheet.is-landscape-drawer .feed-comments-sheet,
+  .ios-overlay-sheet.is-landscape-drawer .feed-article-sheet,
+  .ios-overlay-sheet.is-landscape-drawer .playback-settings-sheet,
+  .ios-overlay-sheet.is-side-drawer .video-details-sheet,
+  .ios-overlay-sheet.is-side-drawer .feed-comments-sheet,
+  .ios-overlay-sheet.is-side-drawer .feed-article-sheet,
+  .ios-overlay-sheet.is-side-drawer .playback-settings-sheet,
+  html[data-sheet-mode="side-drawer"] .ios-overlay-sheet[data-sheet-variant="companion"] .video-details-sheet,
+  html[data-sheet-mode="side-drawer"] .ios-overlay-sheet[data-sheet-variant="companion"] .feed-comments-sheet,
+  html[data-sheet-mode="side-drawer"] .ios-overlay-sheet[data-sheet-variant="companion"] .feed-article-sheet,
+  html[data-sheet-mode="side-drawer"] .ios-overlay-sheet[data-sheet-variant="companion"] .playback-settings-sheet,
+  html[data-sheet-mode="side-drawer"] .ios-overlay-sheet[data-sheet-variant="companion"] .lan-handoff-picker,
+  html[data-sheet-mode="modal"] .ios-overlay-sheet[data-sheet-variant="companion"] .video-details-sheet,
+  html[data-sheet-mode="modal"] .ios-overlay-sheet[data-sheet-variant="companion"] .feed-comments-sheet,
+  html[data-sheet-mode="modal"] .ios-overlay-sheet[data-sheet-variant="companion"] .feed-article-sheet,
+  html[data-sheet-mode="modal"] .ios-overlay-sheet[data-sheet-variant="companion"] .playback-settings-sheet,
+  html[data-sheet-mode="modal"] .ios-overlay-sheet[data-sheet-variant="companion"] .lan-handoff-picker,
+  html[data-size-class="medium"] .ios-overlay-sheet[data-sheet-variant="companion"] .video-details-sheet,
+  html[data-size-class="medium"] .ios-overlay-sheet[data-sheet-variant="companion"] .feed-comments-sheet,
+  html[data-size-class="medium"] .ios-overlay-sheet[data-sheet-variant="companion"] .feed-article-sheet,
+  html[data-size-class="medium"] .ios-overlay-sheet[data-sheet-variant="companion"] .playback-settings-sheet,
+  html[data-size-class="medium"] .ios-overlay-sheet[data-sheet-variant="companion"] .lan-handoff-picker,
+  html[data-size-class="expanded"] .ios-overlay-sheet[data-sheet-variant="companion"] .video-details-sheet,
+  html[data-size-class="expanded"] .ios-overlay-sheet[data-sheet-variant="companion"] .feed-comments-sheet,
+  html[data-size-class="expanded"] .ios-overlay-sheet[data-sheet-variant="companion"] .feed-article-sheet,
+  html[data-size-class="expanded"] .ios-overlay-sheet[data-sheet-variant="companion"] .playback-settings-sheet,
+  html[data-size-class="expanded"] .ios-overlay-sheet[data-sheet-variant="companion"] .lan-handoff-picker { height:100%; max-height:none; }
+  .post-detail-media { height:48vh; max-height:420px; }
+  .post-detail-media.is-desktop { height:56vh; max-height:560px; }
+  @media(min-width:600px) and (min-height:560px) { .post-detail-media.is-mobile { height:52vh; max-height:480px; } }
+  html[data-size-class="medium"] .post-detail-media.is-mobile,
+  html[data-size-class="expanded"] .post-detail-media.is-mobile { height:52vh; max-height:480px; }
+  @media(max-height:520px) and (orientation:landscape) {
+    .post-detail-media, .post-detail-media.is-mobile, .post-detail-media.is-desktop { height:68vh; max-height:340px; }
+  }
+  html[data-short-landscape="true"] .post-detail-media,
+  html[data-short-landscape="true"] .post-detail-media.is-mobile,
+  html[data-short-landscape="true"] .post-detail-media.is-desktop { height:68vh; max-height:340px; }
+  @media(max-height:560px) {
+    .video-details-sheet { height:calc(100vh - 72px); max-height:none; }
+    .playback-settings-sheet { height:100%; max-height:none; }
+  }
+  @media(max-height:560px),(orientation:landscape) and (max-height:680px) {
+    .content-preference-overlay .content-tag-menu,
+    .content-preference-overlay .content-tag-menu[data-expanded=true] { height:100%; max-height:none; }
+  }
+}
+@supports not (aspect-ratio:1) {
+  .hg-launch-mark { width:132px; height:132px; }
+  .ios-poster-art { height:0; padding-top:var(--poster-aspect-pad,133.333333%); }
+  .video-details-cover { height:102px; }
+  html[data-cover-aspect="landscape"] .video-details-cover { height:72px; }
+  html[data-cover-aspect="square"] .video-details-cover { height:88px; }
+  @media(max-height:440px) { .hg-launch-mark { width:92px; height:92px; } }
+}
+@supports not (color:color-mix(in srgb,red,blue)) {
+  body { background:var(--p-canvas); }
+  .ios-page { background:var(--p-bg); }
+  .ios-rank-row { background:var(--p-s1); }
+  .ios-settings-frame::after { background:var(--p-tint); }
+}
+@supports not (translate:0) {
+  .-translate-x-1\/2 { transform:translateX(-50%); }
+  .-translate-y-1\/2 { transform:translateY(-50%); }
+  .-translate-x-1\/2.-translate-y-1\/2 { transform:translate(-50%,-50%); }
+  .rotate-180 { transform:rotate(180deg); }
+  .scale-110 { transform:scale(1.1); }
+}
+/* flex gap is absent before Chromium 84; a measured feature flag also covers
+   vendor engines whose UA does not match their layout capabilities. */
+html[data-legacy-flex-gap] .hg-agreement-actions,
+html[data-legacy-flex-gap] .content-tags,
+html[data-legacy-flex-gap] .content-tag-options,
+html[data-legacy-flex-gap] .playback-settings-list,
+html[data-legacy-flex-gap] .ios-settings-row,
+html[data-legacy-flex-gap] .playback-setting-row,
+html[data-legacy-flex-gap] .playback-setting-fit-row,
+html[data-legacy-flex-gap] .playback-setting-rate-row,
+html[data-legacy-flex-gap] .playback-rate-pills,
+html[data-legacy-flex-gap] .playback-handoff-btn,
+html[data-legacy-flex-gap] .mobile-playback-dock,
+html[data-legacy-flex-gap] .mobile-fs-controls,
+html[data-legacy-flex-gap] .video-details-overview,
+html[data-legacy-flex-gap] .video-details-author-link,
+html[data-legacy-flex-gap] .lan-scroll-body,
+html[data-legacy-flex-gap] .lan-fallback-body,
+html[data-legacy-flex-gap] .lan-peer-menu-body,
+html[data-legacy-flex-gap] .lan-handoff-picker-body,
+html[data-legacy-flex-gap] .lan-sas-body,
+html[data-legacy-flex-gap] .lan-manual-form,
+html[data-legacy-flex-gap] .lan-list-main,
+html[data-legacy-flex-gap] .lan-row,
+html[data-legacy-flex-gap] .lan-row-main,
+html[data-legacy-flex-gap] .lan-bg-row,
+html[data-legacy-flex-gap] .lan-sas-actions,
+html[data-legacy-flex-gap] .lan-handoff-banner-actions,
+html[data-legacy-flex-gap] .lan-manual-inputs { gap:0 !important; }
+html[data-legacy-flex-gap] .hg-agreement-check input { margin-right:10px; }
+html[data-legacy-flex-gap] .hg-agreement-actions button + button { margin-left:10px; }
+html[data-legacy-flex-gap] .content-tags > *,
+html[data-legacy-flex-gap] .content-tag-options > * { margin-right:8px; margin-bottom:8px; }
+html[data-legacy-flex-gap] .playback-settings-list > * + * { margin-top:10px; }
+html[data-legacy-flex-gap] .ios-settings-row > * + *,
+html[data-legacy-flex-gap] .playback-setting-row > * + *,
+html[data-legacy-flex-gap] .playback-setting-fit-row > * + * { margin-left:10px; }
+html[data-legacy-flex-gap] .playback-setting-rate-row > .playback-setting-rates { margin-left:0; margin-top:8px; }
+@media(max-width:339px) {
+  html[data-legacy-flex-gap] .playback-setting-fit-row > .playback-setting-size { margin-left:0; margin-top:8px; }
+}
+html[data-legacy-flex-gap] .playback-rate-pills > * + * { margin-left:2px; }
+html[data-legacy-flex-gap] .playback-handoff-btn > * + *,
+html[data-legacy-flex-gap] .mobile-playback-dock > * + * { margin-left:8px; }
+html[data-legacy-flex-gap] .mobile-fs-controls > * + * { margin-left:6px; }
+html[data-legacy-flex-gap] .video-details-overview > * + * { margin-left:12px; }
+html[data-legacy-flex-gap] .video-details-author-link > * + * { margin-left:10px; }
+html[data-legacy-flex-gap] .lan-scroll-body > * + *,
+html[data-legacy-flex-gap] .lan-fallback-body > * + *,
+html[data-legacy-flex-gap] .lan-peer-menu-body > * + *,
+html[data-legacy-flex-gap] .lan-handoff-picker-body > * + *,
+html[data-legacy-flex-gap] .lan-sas-body > * + *,
+html[data-legacy-flex-gap] .lan-manual-form > * + * { margin-top:12px; }
+html[data-legacy-flex-gap] .lan-list-main > * + *,
+html[data-legacy-flex-gap] .lan-row > * + *,
+html[data-legacy-flex-gap] .lan-row-main > * + *,
+html[data-legacy-flex-gap] .lan-bg-row > * + *,
+html[data-legacy-flex-gap] .lan-sas-actions > * + *,
+html[data-legacy-flex-gap] .lan-handoff-banner-actions > * + * { margin-left:10px; }
+html[data-legacy-flex-gap] .lan-manual-inputs > * + * { margin-left:8px; }
+@media(max-width:520px) {
+  html[data-legacy-flex-gap] .lan-manual-inputs > * + * { margin-left:0; margin-top:8px; }
+}
+html[data-legacy-flex-gap] .hg-onboarding-inner { gap:0 !important; }
+html[data-legacy-flex-gap] .hg-onboarding-inner > * + * { margin-top:14px; }
+html[data-legacy-flex-gap] .hg-onboarding-actions:not(.is-mobile) { gap:0 !important; }
+html[data-legacy-flex-gap] .hg-onboarding-actions:not(.is-mobile) > button + button { margin-left:8px; }
+@media(min-width:520px) {
+  html[data-legacy-flex-gap] .hg-onboarding-actions.is-mobile { gap:0 !important; }
+  html[data-legacy-flex-gap] .hg-onboarding-actions.is-mobile > button + button { margin-left:8px; }
+}
+@media(max-width:519px) {
+  html[data-legacy-flex-gap] .hg-onboarding-inner > * + * { margin-top:12px; }
+}
+@media(max-height:520px) and (orientation:landscape) {
+  html[data-legacy-flex-gap] .hg-onboarding-inner > * + * { margin-top:10px; }
+}
+html[data-legacy-flex-gap][data-short-landscape="true"] .hg-onboarding-inner > * + * { margin-top:10px; }

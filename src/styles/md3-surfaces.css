@@ -1,0 +1,1278 @@
+/* ===================================================================
+   Android Native Material Design 3 + M3 Expressive (2025) Surfaces
+   - M3 Expressive Segmented Settings Lists & Rows (20px / 4px corners, 2px gap)
+   - Bare 24dp Leading Row Icons & MD3 Navigation Drawer Category Rail
+   - Tonal Cards, Elevation, State-Layer Press Feedback & Badge Harmonization
+   Strictly scoped under html.theme-md3 (standard Android only).
+   Non-Android platforms (iOS/macOS/Windows/Linux/HarmonyOS) and Android TV
+   never attach html.theme-md3 and stay 100% untouched.
+   Chrome 66+ / Safari 13+ safe: plain CSS2.1/3 selectors only, no level-4
+   selector lists or glass blur filters (#240).
+   =================================================================== */
+
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* —— 1. Always-Dark Video / Camera Surface MD3 Token Binding (L166 & duo-layout) —— */
+  /* Re-bind only --md-sys-color-* inside dark seated deck and QR camera overlays so
+     light-mode Android never leaks light MD3 surfaces onto dark decks while leaving
+     color-scheme, --p-on, --p-mut, and --glass-card-bg 100% intact. */
+  html.theme-md3 .duo-seated-deck,
+  html.theme-md3 .tv-sync-camera {
+    --md-sys-color-surface: var(--dyn-video-bg, #191919);
+    --md-sys-color-surface-container-low: var(--dyn-video-s1, #242424);
+    --md-sys-color-surface-container: var(--dyn-video-s2, #2d2d2d);
+    --md-sys-color-surface-container-high: var(--dyn-video-s3, #373737);
+    --md-sys-color-surface-container-highest: var(--dyn-video-s4, #505050);
+    --md-sys-color-on-surface: var(--dyn-video-on, #f4f1eb);
+    --md-sys-color-on-surface-variant: var(--dyn-video-mut, #c2bdb5);
+    --md-sys-color-primary: var(--dyn-video-accent, #f4f1eb);
+    --md-sys-color-on-primary: var(--dyn-video-on-accent, #191919);
+    --md-sys-color-primary-container: var(--dyn-video-pc, #45302c);
+    --md-sys-color-on-primary-container: var(--dyn-video-on-pc, #ffe1da);
+    --md-sys-color-secondary-container: var(--dyn-video-sec, #302a28);
+    --md-sys-color-on-secondary-container: var(--dyn-video-on-sec, #ffe1da);
+    --md-sys-color-outline: var(--dyn-video-dim, #a59f97);
+    --md-sys-color-outline-variant: var(--dyn-video-edge, rgba(255, 255, 255, 0.14));
+  }
+
+  /* —— 2. Bare 24dp Leading Row Icons (strip iOS 36px colored icon wells; avatars untouched) —— */
+  html.theme-md3 .ios-setting-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 0;
+    background: transparent;
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  html.theme-md3 .ios-setting-icon > svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Outrank unlayered video-details.css 32px/28px sizing inside playback settings rows */
+  html.theme-md3 .playback-setting-row > .ios-setting-icon {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  html.theme-md3 .playback-setting-row > .ios-setting-icon > svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  html.theme-md3 .ios-settings-trigger[aria-expanded="true"] .ios-setting-icon,
+  html.theme-md3 .ios-settings-pane-header .ios-setting-icon {
+    color: var(--md-sys-color-primary, var(--p-primary));
+  }
+
+  /* Align CSS Grid settings rows to the same 24px icon + 16px gap keyline as flex rows */
+  html.theme-md3 .ios-settings-fields > .ios-appearance-row {
+    grid-template-columns: 24px minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 12px;
+  }
+
+  html.theme-md3 .ios-settings-row.ios-skip-seconds-row {
+    grid-template-columns: 24px minmax(0, 1fr);
+    column-gap: 16px;
+  }
+
+  @container (min-width: 480px) {
+    html.theme-md3 .ios-settings-row.ios-skip-seconds-row {
+      grid-template-columns: 24px minmax(0, 1fr) auto;
+    }
+  }
+
+  @container (min-width: 560px) {
+    html.theme-md3 .ios-settings-fields > .ios-appearance-row {
+      grid-template-columns: 24px minmax(0, 1fr) auto;
+    }
+  }
+
+  /* —— 3. M3 Expressive Segmented Settings Groups, Accordion Headers & Category Rail —— */
+  html.theme-md3 .ios-settings-section {
+    margin-block: 0 10px;
+  }
+
+  html.theme-md3 .ios-setting-group,
+  html.theme-md3 .ios-setting-group.ios-settings-frame {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  html.theme-md3 .ios-setting-group > :not(:last-child),
+  html.theme-md3 .ios-settings-frame > h2,
+  html.theme-md3 .ios-settings-frame[data-open="true"] > h2 {
+    border-bottom: 0;
+  }
+
+  html.theme-md3 .ios-settings-frame > .ios-settings-panel {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    min-height: 0;
+  }
+
+  /* Collapsed accordion category card -> standalone 20px M3E surface card */
+  html.theme-md3 .ios-settings-section .ios-settings-trigger.ios-button {
+    overflow: hidden;
+    min-height: 60px;
+    min-block-size: 60px;
+    padding: 12px 16px;
+    gap: 16px;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-large-increased, 20px);
+    background-color: var(--md-sys-color-surface-container-low, var(--p-s1));
+    color: var(--md-sys-color-on-surface, var(--p-on));
+    box-shadow: none;
+    transition:
+      background-color 180ms var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+      border-radius 180ms var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1)),
+      color 150ms ease;
+  }
+
+  html.theme-md3 .ios-settings-trigger .ios-settings-title {
+    font-size: var(--md-sys-typescale-title-medium-size, 16px);
+    line-height: var(--md-sys-typescale-title-medium-line-height, 24px);
+    font-weight: var(--md-sys-typescale-title-medium-weight, 500);
+    letter-spacing: var(--md-sys-typescale-title-medium-tracking, 0.009375rem);
+    color: var(--md-sys-color-on-surface, var(--p-on));
+  }
+
+  html.theme-md3 .ios-settings-trigger .ios-settings-summary {
+    font-size: var(--md-sys-typescale-body-small-size, 12px);
+    line-height: var(--md-sys-typescale-body-small-line-height, 16px);
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  html.theme-md3 .ios-settings-trigger .ios-settings-chevron {
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  /* Expanded accordion header -> clean MD3 primary label-large section title above segmented rows */
+  html.theme-md3 .ios-settings-section .ios-settings-trigger.ios-button[aria-expanded="true"] {
+    min-height: 44px;
+    min-block-size: 44px;
+    padding: 8px 16px;
+    margin-bottom: 4px;
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    background-color: transparent;
+  }
+
+  html.theme-md3 .ios-settings-trigger[aria-expanded="true"] .ios-settings-title {
+    font-size: var(--md-sys-typescale-label-large-size, 14px);
+    line-height: var(--md-sys-typescale-label-large-line-height, 20px);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    letter-spacing: 0.01em;
+    color: var(--md-sys-color-primary, var(--p-primary));
+  }
+
+  html.theme-md3 .ios-settings-trigger[aria-expanded="true"] .ios-settings-chevron {
+    color: var(--md-sys-color-primary, var(--p-primary));
+  }
+
+  html.theme-md3 .ios-settings-section .ios-settings-trigger.ios-button:focus-visible {
+    outline: 2px solid var(--md-sys-color-primary, var(--p-primary));
+    outline-offset: -2px;
+    border-radius: var(--md-sys-shape-corner-large-increased, 20px);
+  }
+
+  html.theme-md3 .ios-settings-section .ios-settings-trigger.ios-button[aria-expanded="true"]:focus-visible {
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+  }
+
+  /* Standalone section titles above grouped lists (MD3 label-large in primary) */
+  html.theme-md3 .ios-section-label {
+    font-size: var(--md-sys-typescale-label-large-size, 14px);
+    line-height: var(--md-sys-typescale-label-large-line-height, 20px);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    letter-spacing: 0.01em;
+    color: var(--md-sys-color-primary, var(--p-primary));
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  html.theme-md3 .hg-lang-group-label,
+  html.theme-md3 .hg-upd-eyebrow {
+    font-size: var(--md-sys-typescale-label-large-size, 14px) !important;
+    line-height: var(--md-sys-typescale-label-large-line-height, 20px) !important;
+    font-weight: var(--md-sys-typescale-label-large-weight, 500) !important;
+    letter-spacing: 0.01em !important;
+    color: var(--md-sys-color-primary, var(--p-primary)) !important;
+  }
+
+  html.theme-md3 .hg-lang-group-label {
+    padding-left: 16px !important;
+  }
+
+  /* Wide / Tablet Settings master-detail header & MD3 Navigation Drawer active pill rail */
+  html.theme-md3 .ios-settings-pane-header {
+    padding: 4px 16px 12px;
+    border-bottom: 0;
+    gap: 12px;
+  }
+
+  html.theme-md3 .ios-settings-pane-header h2,
+  html.theme-md3 .ios-settings-pane-title {
+    font-size: var(--md-sys-typescale-title-large-size, 22px);
+    line-height: var(--md-sys-typescale-title-large-line-height, 28px);
+    font-weight: 500;
+    color: var(--md-sys-color-on-surface, var(--p-on));
+  }
+
+  html.theme-md3 .ios-settings-pane-summary {
+    font-size: var(--md-sys-typescale-body-small-size, 12px);
+    line-height: var(--md-sys-typescale-body-small-line-height, 16px);
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  html.theme-md3 .ios-settings-layout.has-rail > .ios-settings-rail,
+  html.theme-md3 .ios-settings-layout.is-master-detail > .ios-settings-rail {
+    padding: 4px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    gap: 4px;
+  }
+
+  html.theme-md3 .ios-settings-rail-item.ios-button {
+    overflow: hidden;
+    min-height: 48px;
+    padding: 10px 16px;
+    gap: 12px;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background-color: transparent;
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+    font-size: var(--md-sys-typescale-label-large-size, 14px);
+    line-height: var(--md-sys-typescale-label-large-line-height, 20px);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking, 0.00625rem);
+    box-shadow: none;
+  }
+
+  html.theme-md3 .ios-settings-rail-item.ios-button[aria-current="location"],
+  html.theme-md3 .ios-settings-rail-item.ios-button[aria-current="page"],
+  html.theme-md3 .ios-settings-rail-item.ios-button[aria-selected="true"] {
+    background-color: var(--md-sys-color-secondary-container, var(--p-sec));
+    color: var(--md-sys-color-on-secondary-container, var(--p-on-sec));
+    border: 0;
+    font-weight: 600;
+  }
+
+  html.theme-md3 .ios-settings-rail-dot {
+    background: var(--md-sys-color-primary, var(--p-primary));
+  }
+
+  /* —— 4. M3 Expressive Segmented Row Stack (2px gap, zero 1px hairlines, 20px/4px corners) —— */
+  html.theme-md3 .ios-settings-fields,
+  html.theme-md3 .ios-setting-group.playback-settings-group,
+  html.theme-md3 .ios-setting-group.lan-bg-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  html.theme-md3 .ios-settings-fields > :not(:last-child) {
+    border-bottom: 0;
+  }
+
+  /* Individual rows inside .ios-settings-fields */
+  html.theme-md3 .ios-settings-fields > .ios-settings-row,
+  html.theme-md3 .ios-settings-fields > .ios-settings-row.ios-button,
+  html.theme-md3 .ios-settings-fields > .ios-appearance-row,
+  html.theme-md3 .ios-settings-fields > .ios-settings-disclosure,
+  html.theme-md3 .ios-settings-fields > .content-preferences-settings {
+    background-color: var(--md-sys-color-surface-container-low, var(--p-s1));
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    box-shadow: none;
+  }
+
+  html.theme-md3 .ios-settings-fields > .ios-settings-row,
+  html.theme-md3 .ios-settings-fields > .ios-appearance-row {
+    min-height: 56px;
+    padding: 12px 16px;
+    gap: 16px;
+  }
+
+  html.theme-md3 .ios-settings-fields > .ios-settings-row.ios-button {
+    overflow: hidden;
+  }
+
+  html.theme-md3 .ios-settings-fields > .ios-settings-row.ios-button:focus-visible {
+    outline: 2px solid var(--md-sys-color-primary, var(--p-primary));
+    outline-offset: -2px;
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+  }
+
+  /* M3E Segmented Corner Geometry: first -> 20/20/4/4, middle -> 4, last -> 4/4/20/20, only -> 20 */
+  html.theme-md3 .ios-settings-fields > .ios-settings-row:first-child,
+  html.theme-md3 .ios-settings-fields > .ios-settings-row.ios-button:first-child,
+  html.theme-md3 .ios-settings-fields > .ios-settings-row.ios-button:first-child:focus-visible,
+  html.theme-md3 .ios-settings-fields > .ios-appearance-row:first-child,
+  html.theme-md3 .ios-settings-fields > .ios-settings-disclosure:first-child,
+  html.theme-md3 .ios-settings-fields > .content-preferences-settings:first-child {
+    border-radius: 20px 20px 4px 4px;
+  }
+
+  html.theme-md3 .ios-settings-fields > .ios-settings-row:last-child,
+  html.theme-md3 .ios-settings-fields > .ios-settings-row.ios-button:last-child,
+  html.theme-md3 .ios-settings-fields > .ios-settings-row.ios-button:last-child:focus-visible,
+  html.theme-md3 .ios-settings-fields > .ios-appearance-row:last-child,
+  html.theme-md3 .ios-settings-fields > .ios-settings-disclosure:last-child,
+  html.theme-md3 .ios-settings-fields > .content-preferences-settings:last-child {
+    border-radius: 4px 4px 20px 20px;
+  }
+
+  html.theme-md3 .ios-settings-fields > .ios-settings-row:only-child,
+  html.theme-md3 .ios-settings-fields > .ios-settings-row.ios-button:only-child,
+  html.theme-md3 .ios-settings-fields > .ios-settings-row.ios-button:only-child:focus-visible,
+  html.theme-md3 .ios-settings-fields > .ios-appearance-row:only-child,
+  html.theme-md3 .ios-settings-fields > .ios-settings-disclosure:only-child,
+  html.theme-md3 .ios-settings-fields > .content-preferences-settings:only-child {
+    border-radius: 20px;
+  }
+
+  /* Disclosure row inside Diagnostics */
+  html.theme-md3 .ios-settings-fields > .ios-settings-disclosure {
+    overflow: hidden;
+  }
+
+  html.theme-md3 .ios-settings-fields > .ios-settings-disclosure > summary.ios-settings-row {
+    min-height: 56px;
+    padding: 12px 16px;
+    gap: 16px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  html.theme-md3 .ios-settings-fields > .ios-settings-disclosure > summary:focus-visible {
+    outline: 2px solid var(--md-sys-color-primary, var(--p-primary));
+    outline-offset: -2px;
+    border-radius: inherit;
+  }
+
+  html.theme-md3 .ios-settings-fields > .ios-settings-disclosure > .ios-settings-disclosure-body {
+    padding: 0 16px 14px 56px;
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  /* Slider sub-panel inside IdleControlsSetting row */
+  html.theme-md3 .ios-settings-slider {
+    border-top-color: var(--md-sys-color-outline-variant, var(--ios-edge));
+  }
+
+  /* Preserve transparent containers for embedded full-panel sections */
+  html.theme-md3 .ios-settings-fields > .hg-lang-section,
+  html.theme-md3 .ios-settings-fields > .playback-control-settings,
+  html.theme-md3 .ios-settings-fields > .src-panel-root,
+  html.theme-md3 .ios-settings-fields > .lan-root {
+    min-height: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  html.theme-md3 .ios-settings-fields > .hg-lang-section {
+    padding: 4px 0 8px !important;
+  }
+
+  /* Highlighted update banner as top segmented item inside Settings About group */
+  html.theme-md3 .ios-settings-fields > .hg-upd-settings-slot {
+    min-height: 0;
+    padding: 0 !important;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  html.theme-md3 .ios-settings-fields > .hg-upd-settings-slot > .hg-upd-settings-banner.ios-button {
+    overflow: hidden;
+    min-height: 64px;
+    padding: 12px 16px;
+    border: 0 !important;
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px) !important;
+    background: var(--md-sys-color-primary-container, var(--p-pc)) !important;
+    color: var(--md-sys-color-on-primary-container, var(--p-on-pc)) !important;
+    box-shadow: none !important;
+  }
+
+  html.theme-md3 .ios-settings-fields > .hg-upd-settings-slot:first-child > .hg-upd-settings-banner.ios-button {
+    border-radius: 20px 20px 4px 4px !important;
+  }
+
+  html.theme-md3 .ios-settings-fields > .hg-upd-settings-slot:last-child > .hg-upd-settings-banner.ios-button {
+    border-radius: 4px 4px 20px 20px !important;
+  }
+
+  html.theme-md3 .ios-settings-fields > .hg-upd-settings-slot:only-child > .hg-upd-settings-banner.ios-button {
+    border-radius: 20px !important;
+  }
+
+  /* Playback Controls settings (mobile) -> M3E segmented list between heading and action row */
+  html.theme-md3 .playback-control-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0;
+  }
+
+  html.theme-md3 .playback-control-settings > .playback-control-heading {
+    background: transparent;
+    padding: 4px 16px 10px;
+    min-height: 0;
+  }
+
+  html.theme-md3 .playback-control-settings > .playback-control-heading > div:first-child {
+    font-size: var(--md-sys-typescale-label-large-size, 14px);
+    line-height: var(--md-sys-typescale-label-large-line-height, 20px);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    letter-spacing: 0.01em;
+    color: var(--md-sys-color-primary, var(--p-primary));
+  }
+
+  html.theme-md3 .playback-control-settings > .playback-control-setting {
+    min-height: 60px;
+    padding: 12px 16px;
+    gap: 16px;
+    background-color: var(--md-sys-color-surface-container-low, var(--p-s1));
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+  }
+
+  html.theme-md3 .playback-control-settings > .playback-control-heading + .playback-control-setting {
+    border-radius: 20px 20px 4px 4px;
+  }
+
+  html.theme-md3 .playback-control-settings > .playback-control-setting:nth-last-child(2) {
+    border-radius: 4px 4px 20px 20px;
+  }
+
+  html.theme-md3 .playback-control-settings > .playback-control-actions {
+    background: transparent;
+    padding: 12px 0 4px;
+    min-height: 0;
+  }
+
+  html.theme-md3 .playback-control-locked-badge {
+    background: var(--md-sys-color-secondary-container, var(--p-sec));
+    color: var(--md-sys-color-on-secondary-container, var(--p-on-sec));
+    border: 0;
+  }
+
+  /* PlaybackSettingsPanel (elevated bottom sheet / side drawer) -> surface-container segmented rows */
+  html.theme-md3 .ios-setting-group.playback-settings-group > .playback-setting-row {
+    background-color: var(--md-sys-color-surface-container, var(--p-s2));
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    box-shadow: none;
+  }
+
+  html.theme-md3 .ios-setting-group.playback-settings-group > .playback-setting-row:first-child {
+    border-radius: 20px 20px 4px 4px;
+  }
+
+  html.theme-md3 .ios-setting-group.playback-settings-group > .playback-setting-row:last-child {
+    border-radius: 4px 4px 20px 20px;
+  }
+
+  html.theme-md3 .ios-setting-group.playback-settings-group > .playback-setting-row:only-child {
+    border-radius: 20px;
+  }
+
+  /* LanInterconnect background sync setting row */
+  html.theme-md3 .ios-setting-group.lan-bg-group > .lan-bg-row {
+    min-height: 56px;
+    padding: 12px 16px;
+    background-color: var(--md-sys-color-surface-container-low, var(--p-s1));
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+  }
+
+  html.theme-md3 .ios-setting-group.lan-bg-group > .lan-bg-row:first-child {
+    border-radius: 20px 20px 4px 4px;
+  }
+
+  html.theme-md3 .ios-setting-group.lan-bg-group > .lan-bg-row:last-child {
+    border-radius: 4px 4px 20px 20px;
+  }
+
+  html.theme-md3 .ios-setting-group.lan-bg-group > .lan-bg-row:only-child {
+    border-radius: 20px;
+  }
+
+  /* Elevated sheet/dialog context: bump segmented rows one tonal step to surface-container */
+  html.theme-md3 .ios-dialog .ios-settings-fields > .ios-settings-row,
+  html.theme-md3 .ios-dialog .ios-settings-fields > .ios-settings-row.ios-button,
+  html.theme-md3 .ios-dialog .ios-settings-fields > .ios-appearance-row,
+  html.theme-md3 .ios-dialog .ios-settings-fields > .ios-settings-disclosure,
+  html.theme-md3 .ios-dialog .ios-setting-group.lan-bg-group > .lan-bg-row {
+    background-color: var(--md-sys-color-surface-container, var(--p-s2));
+  }
+
+  /* LanguageSettings segmented list (outranks unlayered language-settings.css cleanly) */
+  html.theme-md3 .hg-lang-list {
+    gap: 2px !important;
+  }
+
+  html.theme-md3 .hg-lang-list > .hg-lang-item {
+    background: var(--md-sys-color-surface-container-low, var(--p-s1)) !important;
+    border: 0 !important;
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px) !important;
+    box-shadow: none !important;
+  }
+
+  html.theme-md3 .hg-lang-list > .hg-lang-item:first-child {
+    border-radius: 20px 20px 4px 4px !important;
+  }
+
+  html.theme-md3 .hg-lang-list > .hg-lang-item:last-child {
+    border-radius: 4px 4px 20px 20px !important;
+  }
+
+  html.theme-md3 .hg-lang-list > .hg-lang-item:only-child {
+    border-radius: 20px !important;
+  }
+
+  html.theme-md3 .hg-lang-list > .hg-lang-item.is-active {
+    background: var(--md-sys-color-secondary-container, var(--p-sec)) !important;
+    color: var(--md-sys-color-on-secondary-container, var(--p-on-sec)) !important;
+  }
+
+  html.theme-md3 .hg-lang-item.is-active .hg-lang-main.ios-button,
+  html.theme-md3 .hg-lang-item.is-active .hg-lang-sub,
+  html.theme-md3 .hg-lang-item.is-active .hg-lang-active-mark {
+    color: var(--md-sys-color-on-secondary-container, var(--p-on-sec)) !important;
+  }
+
+  html.theme-md3 .hg-lang-act.ios-button {
+    background: transparent !important;
+    border: 1px solid var(--md-sys-color-outline, var(--p-outline, var(--ios-edge))) !important;
+    color: var(--md-sys-color-primary, var(--p-primary)) !important;
+  }
+
+  html.theme-md3 .hg-lang-remove.ios-button {
+    background: transparent !important;
+    border: 1px solid var(--md-sys-color-error, var(--p-danger)) !important;
+    color: var(--md-sys-color-error, var(--p-danger)) !important;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html.theme-md3 .hg-lang-act.ios-button:not(:disabled):hover {
+      background: transparent !important;
+      background-image: linear-gradient(var(--md3-state-primary-hover, var(--p-tint)), var(--md3-state-primary-hover, var(--p-tint))) !important;
+      border-color: var(--md-sys-color-outline, var(--p-outline, var(--ios-edge))) !important;
+      color: var(--md-sys-color-primary, var(--p-primary)) !important;
+    }
+
+    html.theme-md3 .hg-lang-remove.ios-button:not(:disabled):hover {
+      background: transparent !important;
+      background-image: linear-gradient(var(--md3-state-error-hover, var(--p-hover)), var(--md3-state-error-hover, var(--p-hover))) !important;
+      border-color: var(--md-sys-color-error, var(--p-danger)) !important;
+      color: var(--md-sys-color-error, var(--p-danger)) !important;
+    }
+  }
+
+  html.theme-md3 .hg-lang-index {
+    border: 0 !important;
+    border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+    background: var(--md-sys-color-surface-container-high, var(--p-s3)) !important;
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut)) !important;
+  }
+
+  html.theme-md3 .hg-lang-item.is-active .hg-lang-index {
+    background: var(--md-sys-color-primary, var(--p-primary)) !important;
+    color: var(--md-sys-color-on-primary, var(--p-on-primary)) !important;
+  }
+
+  html.theme-md3 .hg-lang-badge {
+    border: 0 !important;
+    background: var(--md-sys-color-surface-container-high, var(--p-s3)) !important;
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut)) !important;
+  }
+
+  html.theme-md3 .hg-lang-badge.is-rec {
+    background: var(--md-sys-color-tertiary-container, var(--p-tc, var(--p-pc))) !important;
+    color: var(--md-sys-color-on-tertiary-container, var(--p-on-tc, var(--p-on-pc))) !important;
+  }
+
+  html.theme-md3 .hg-lang-item.is-active .hg-lang-badge.is-rec {
+    background: var(--md-sys-color-primary, var(--p-primary)) !important;
+    color: var(--md-sys-color-on-primary, var(--p-on-primary)) !important;
+  }
+
+  @container (min-width: 620px) {
+    html.theme-md3 .hg-lang-list {
+      gap: 10px !important;
+    }
+
+    html.theme-md3 .hg-lang-list > .hg-lang-item,
+    html.theme-md3 .hg-lang-list > .hg-lang-item:first-child,
+    html.theme-md3 .hg-lang-list > .hg-lang-item:last-child,
+    html.theme-md3 .hg-lang-list > .hg-lang-item:only-child {
+      border-radius: var(--md-sys-shape-corner-large, 16px) !important;
+    }
+  }
+
+  /* AboutView info list -> M3E segmented card group (outranks unlayered about-view.css) */
+  html.theme-md3 .hg-about-meta-card {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+  }
+
+  html.theme-md3 .hg-about-meta-card > .hg-about-meta-row,
+  html.theme-md3 .hg-about-meta-card > .hg-about-meta-row.ios-button {
+    overflow: hidden;
+    min-height: 56px !important;
+    padding: 12px 16px !important;
+    border: 0 !important;
+    border-top: 0 !important;
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px) !important;
+    background-color: var(--md-sys-color-surface-container-low, var(--p-s1)) !important;
+  }
+
+  html.theme-md3 .hg-about-modal .hg-about-meta-card > .hg-about-meta-row,
+  html.theme-md3 .hg-about-modal .hg-about-meta-card > .hg-about-meta-row.ios-button {
+    background-color: var(--md-sys-color-surface-container, var(--p-s2)) !important;
+  }
+
+  html.theme-md3 .hg-about-meta-card > .hg-about-meta-row:first-child,
+  html.theme-md3 .hg-about-meta-card > .hg-about-meta-row.ios-button:first-child {
+    border-radius: 20px 20px 4px 4px !important;
+  }
+
+  html.theme-md3 .hg-about-meta-card > .hg-about-meta-row:last-child,
+  html.theme-md3 .hg-about-meta-card > .hg-about-meta-row.ios-button:last-child {
+    border-radius: 4px 4px 20px 20px !important;
+  }
+
+  html.theme-md3 .hg-about-meta-card > .hg-about-meta-row:only-child,
+  html.theme-md3 .hg-about-meta-card > .hg-about-meta-row.ios-button:only-child {
+    border-radius: 20px !important;
+  }
+
+  /* Prevent ios.css:1293 active transparency flash on segmented button rows & triggers */
+  html.theme-md3 .ios-setting-group .ios-settings-row.ios-button:not(:disabled):active,
+  html.theme-md3 .ios-setting-group > button.ios-button:not(:disabled):active,
+  html.theme-md3 .ios-settings-section .ios-settings-trigger.ios-button:not(:disabled):active {
+    background-color: var(--md-sys-color-surface-container-low, var(--p-s1));
+    scale: 1;
+    transform: none;
+    opacity: 1;
+  }
+
+  html.theme-md3 .ios-dialog .ios-setting-group .ios-settings-row.ios-button:not(:disabled):active,
+  html.theme-md3 .ios-dialog .ios-setting-group > button.ios-button:not(:disabled):active {
+    background-color: var(--md-sys-color-surface-container, var(--p-s2));
+  }
+
+  html.theme-md3 .ios-settings-section .ios-settings-trigger.ios-button[aria-expanded="true"]:not(:disabled):active {
+    background-color: transparent;
+  }
+
+  html.theme-md3 .hg-about-meta-card > .hg-about-meta-row.ios-button:not(:disabled):active {
+    background-color: var(--md-sys-color-surface-container-low, var(--p-s1)) !important;
+    scale: 1 !important;
+    opacity: 1 !important;
+  }
+
+  html.theme-md3 .hg-about-modal .hg-about-meta-card > .hg-about-meta-row.ios-button:not(:disabled):active {
+    background-color: var(--md-sys-color-surface-container, var(--p-s2)) !important;
+  }
+
+  /* —— 5. MD3 Cards Tone Harmonization (Filled / Elevated Surfaces, Zero iOS Press Shrink) —— */
+  /* Standard filled tonal cards: remove uniform 1px iOS border, use surface-container-low + 12px radius */
+  html.theme-md3 .ios-surface:not(.a-toast):not(.ios-setting-group):not(.video-details-cover):not(.ios-account-card) {
+    background-color: var(--md-sys-color-surface-container-low, var(--p-s1));
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    box-shadow: none;
+  }
+
+  html.theme-md3 .ios-dialog .ios-surface:not(.a-toast):not(.ios-setting-group):not(.video-details-cover):not(.ios-account-card) {
+    background-color: var(--md-sys-color-surface-container, var(--p-s2));
+  }
+
+  /* Prominent Account & Hero cards: MD3 Elevated Card (16px corner-large + level1 shadow, zero border) */
+  html.theme-md3 .ios-account-card {
+    background-color: var(--md-sys-color-surface-container-low, var(--p-s1));
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-large, 16px);
+    box-shadow: var(--md-sys-elevation-level1, var(--md3-elev-1));
+    overflow: hidden;
+  }
+
+  @container (max-width: 479px) {
+    html.theme-md3 .ios-account-card {
+      border-radius: var(--md-sys-shape-corner-large, 16px);
+    }
+  }
+
+  /* Discovery, Topic, Rank & Collection Shortcut Cards */
+  html.theme-md3 .ios-rank-row,
+  html.theme-md3 .ios-topic-card.ios-button,
+  html.theme-md3 .ios-collection-link,
+  html.theme-md3 .ios-compact-collection-link {
+    background-color: var(--md-sys-color-surface-container-low, var(--p-s1));
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    box-shadow: none;
+    overflow: hidden;
+  }
+
+  html.theme-md3 .ios-rank-cover {
+    border-radius: var(--md-sys-shape-corner-small, 8px);
+  }
+
+  html.theme-md3 .ios-rank-number.is-top,
+  html.theme-md3 .ios-rank-metric {
+    color: var(--md-sys-color-primary, var(--p-primary));
+  }
+
+  html.theme-md3 .ios-rank-meter {
+    background: var(--md-sys-color-secondary-container, var(--p-s3));
+  }
+
+  html.theme-md3 .ios-rank-meter span {
+    background: var(--md-sys-color-primary, var(--p-primary));
+  }
+
+  html.theme-md3 .ios-collection-link .ios-collection-icon {
+    border-radius: var(--md-sys-shape-corner-small, 8px);
+  }
+
+  /* Feature cards in unlayered stylesheets: remove uniform 1px border & align MD3 corners/surfaces */
+  html.theme-md3 .video-details-author.ios-surface {
+    background-color: var(--md-sys-color-surface-container, var(--p-s2)) !important;
+    border: 0 !important;
+    border-radius: var(--md-sys-shape-corner-large, 16px) !important;
+    box-shadow: none !important;
+  }
+
+  html.theme-md3 .src-card.ios-surface,
+  html.theme-md3 .src-card-batch {
+    background: var(--md-sys-color-surface-container-low, var(--p-s1)) !important;
+    border: 0 !important;
+    border-radius: var(--md-sys-shape-corner-large, 16px) !important;
+    box-shadow: none !important;
+  }
+
+  html.theme-md3 .ios-dialog .src-card.ios-surface,
+  html.theme-md3 .ios-dialog .src-card-batch {
+    background: var(--md-sys-color-surface-container, var(--p-s2)) !important;
+  }
+
+  html.theme-md3 .src-card.ios-surface.is-active,
+  html.theme-md3 .src-card-batch.is-active {
+    background: var(--md-sys-color-primary-container, var(--p-pc)) !important;
+    color: var(--md-sys-color-on-primary-container, var(--p-on-pc)) !important;
+    border: 0 !important;
+  }
+
+  html.theme-md3 .src-card-batch.is-checked {
+    background: var(--md-sys-color-error-container, var(--p-danger-c)) !important;
+    color: var(--md-sys-color-on-error-container, var(--p-on-danger-c)) !important;
+    border: 0 !important;
+  }
+
+  /* Align unlayered SourceManager card secondary buttons to MD3 Outlined Button role */
+  html.theme-md3 .src-card:not(.is-active) .src-card-btn.ios-button-secondary {
+    background: transparent !important;
+    border: 1px solid var(--md-sys-color-outline, var(--p-outline, var(--ios-edge))) !important;
+    color: var(--md-sys-color-primary, var(--p-primary)) !important;
+  }
+
+  html.theme-md3 .src-card:not(.is-active) .src-card-btn.is-deactivate.ios-button-secondary {
+    background: transparent !important;
+    border: 1px solid var(--md-sys-color-outline, var(--p-outline, var(--ios-edge))) !important;
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut)) !important;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html.theme-md3 .src-card:not(.is-active) .src-card-btn.ios-button-secondary:not(:disabled):hover {
+      background: transparent !important;
+      background-image: linear-gradient(var(--md3-state-primary-hover, var(--p-tint)), var(--md3-state-primary-hover, var(--p-tint))) !important;
+      border-color: var(--md-sys-color-outline, var(--p-outline, var(--ios-edge))) !important;
+      color: var(--md-sys-color-primary, var(--p-primary)) !important;
+    }
+
+    html.theme-md3 .src-card:not(.is-active) .src-card-btn.is-deactivate.ios-button-secondary:not(:disabled):hover {
+      background: transparent !important;
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover))) !important;
+      border-color: var(--md-sys-color-outline, var(--p-outline, var(--ios-edge))) !important;
+      color: var(--md-sys-color-on-surface, var(--p-on)) !important;
+    }
+  }
+
+  html.theme-md3 .hg-about-hero {
+    background: var(--md-sys-color-surface-container-low, var(--p-s1)) !important;
+    border: 0 !important;
+    border-radius: var(--md-sys-shape-corner-large, 16px) !important;
+    box-shadow: var(--md-sys-elevation-level1, var(--md3-elev-1)) !important;
+  }
+
+  html.theme-md3 .hg-about-modal .hg-about-hero {
+    background: var(--md-sys-color-surface-container, var(--p-s2)) !important;
+    box-shadow: none !important;
+  }
+
+  html.theme-md3 .hg-about-update-bar.ios-button {
+    border-top: 0 !important;
+    background: var(--md-sys-color-surface-container, var(--p-s2)) !important;
+  }
+
+  html.theme-md3 .hg-about-update-bar.is-available.ios-button {
+    background: var(--md-sys-color-primary-container, var(--p-pc)) !important;
+    color: var(--md-sys-color-on-primary-container, var(--p-on-pc)) !important;
+  }
+
+  html.theme-md3 .hg-about-quick-tile.ios-button,
+  html.theme-md3 .hg-about-legal {
+    background: var(--md-sys-color-surface-container-low, var(--p-s1)) !important;
+    border: 0 !important;
+    border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+    overflow: hidden;
+  }
+
+  html.theme-md3 .hg-about-modal .hg-about-quick-tile.ios-button,
+  html.theme-md3 .hg-about-modal .hg-about-legal {
+    background: var(--md-sys-color-surface-container, var(--p-s2)) !important;
+  }
+
+  html.theme-md3 .hg-about-version-pill {
+    border: 0 !important;
+    background: var(--md-sys-color-surface-container-high, var(--p-s3)) !important;
+  }
+
+  html.theme-md3 .hg-upd-prompt {
+    border: 0 !important;
+    border-radius: var(--md-sys-shape-corner-large, 16px) !important;
+    background: var(--md-sys-color-surface-container-high, var(--p-s3)) !important;
+    box-shadow: var(--md-sys-elevation-level2, var(--md3-elev-2)) !important;
+  }
+
+  html.theme-md3 .hg-upd-strip,
+  html.theme-md3 .hg-upd-dash:not(.is-done) {
+    background: var(--md-sys-color-surface-container, var(--p-s2)) !important;
+    border: 0 !important;
+    border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+  }
+
+  html.theme-md3 .playback-quick-tile.ios-button,
+  html.theme-md3 .playback-handoff-btn.ios-button {
+    overflow: hidden;
+    background: var(--md-sys-color-surface-container, var(--p-s2)) !important;
+    border: 0 !important;
+    border-radius: var(--md-sys-shape-corner-medium, 12px) !important;
+    box-shadow: none !important;
+  }
+
+  html.theme-md3 .playback-quick-tile.ios-button.is-on {
+    background: var(--md-sys-color-secondary-container, var(--p-sec)) !important;
+    color: var(--md-sys-color-on-secondary-container, var(--p-on-sec)) !important;
+    border: 0 !important;
+  }
+
+  /* Harmonize PlaybackSettingsPanel fit segmented control & rate pills against unlayered video-details.css */
+  html.theme-md3 .playback-setting-size.ios-segmented {
+    --segment-gap: 0px !important;
+    min-height: 36px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    overflow: hidden !important;
+  }
+
+  html.theme-md3 .playback-setting-size.ios-segmented > .ios-segmented-items > .ios-button {
+    min-height: 36px !important;
+    min-block-size: 36px !important;
+  }
+
+  html.theme-md3 .playback-setting-rates .playback-rate-pills {
+    border: 0 !important;
+    border-radius: var(--md-sys-shape-corner-full, 9999px) !important;
+    background: var(--md-sys-color-surface-container-high, var(--p-s3)) !important;
+  }
+
+  html.theme-md3 .playback-setting-rates .playback-rate-pills > .ios-button.playback-rate-pill.is-active,
+  html.theme-md3 .playback-setting-rates .playback-rate-pills > .ios-button.playback-rate-pill[aria-pressed="true"] {
+    background: var(--md-sys-color-primary, var(--p-primary)) !important;
+    color: var(--md-sys-color-on-primary, var(--p-on-primary)) !important;
+    box-shadow: none !important;
+  }
+
+  html.theme-md3 .lan-space,
+  html.theme-md3 .lan-tile,
+  html.theme-md3 .lan-panel {
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-large, 16px);
+  }
+
+  /* Replace iOS press shrink (scale 0.975 / opacity 0.8) on posters & cards with MD3 tonal state layers */
+  html.theme-md3 .ios-poster {
+    transition: none;
+  }
+
+  html.theme-md3 .ios-poster:active,
+  html.theme-md3 .ios-poster.ios-button:not(:disabled):active {
+    scale: 1;
+    transform: none;
+    opacity: 1;
+  }
+
+  html.theme-md3 .ios-poster-art,
+  html.theme-md3 .ios-poster-skeleton-art {
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    box-shadow: none;
+  }
+
+  html.theme-md3 .ios-poster:active .ios-poster-art {
+    opacity: 1;
+  }
+
+  html.theme-md3 .ios-poster-art::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: inherit;
+    background: var(--md-sys-color-on-surface, #ffffff);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 3;
+    transition: opacity 120ms var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  html.theme-md3 .ios-poster:active .ios-poster-art::after {
+    opacity: var(--md-sys-state-pressed-state-layer-opacity, 0.12);
+  }
+
+  html.theme-md3 .ios-poster.is-selected .ios-poster-art {
+    outline: 3px solid var(--md-sys-color-primary, var(--p-primary));
+    outline-offset: -3px;
+  }
+
+  html.theme-md3 .ios-poster.is-selected .ios-poster-select {
+    background: var(--md-sys-color-primary, var(--p-primary));
+    border-color: var(--md-sys-color-primary, var(--p-primary));
+    color: var(--md-sys-color-on-primary, var(--p-on-primary));
+  }
+
+  /* Clickable cards use <MdRipple> + state layer instead of iOS scale shrink */
+  html.theme-md3 .ios-account-card.ios-button:not(:disabled):active,
+  html.theme-md3 .ios-topic-card.ios-button:not(:disabled):active,
+  html.theme-md3 .ios-rank-row.ios-button:not(:disabled):active,
+  html.theme-md3 .ios-collection-link.ios-button:not(:disabled):active,
+  html.theme-md3 .hg-about-quick-tile.ios-button:not(:disabled):active,
+  html.theme-md3 .playback-quick-tile.ios-button:not(:disabled):active,
+  html.theme-md3 .playback-handoff-btn.ios-button:not(:disabled):active {
+    scale: 1 !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  /* —— 6. MD3 Badges Tone Harmonization (eliminates hardcoded #0284c7, #f5cc66, #8bd3a0, #ffe08a) —— */
+  html.theme-md3 .ios-poster-badge {
+    background: var(--dyn-video-s2, rgba(24, 22, 20, 0.88));
+    color: var(--dyn-video-on, #f4f1eb);
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-small, 8px);
+  }
+
+  html.theme-md3 .ios-poster-badge.is-update,
+  html.theme-md3 .ios-poster-flag.is-update {
+    background: var(--md-sys-color-primary-container, var(--p-pc));
+    color: var(--md-sys-color-on-primary-container, var(--p-on-pc));
+    border: 0;
+  }
+
+  html.theme-md3 .ios-poster-flag {
+    background: var(--dyn-video-s2, rgba(24, 22, 20, 0.88));
+    color: var(--dyn-video-on, #f4f1eb);
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-small, 8px);
+  }
+
+  html.theme-md3 .ios-poster-flag.is-original {
+    background: var(--md-sys-color-tertiary-container, var(--p-tc, var(--p-pc)));
+    color: var(--md-sys-color-on-tertiary-container, var(--p-on-tc, var(--p-on-pc)));
+    border: 0;
+  }
+
+  html.theme-md3 .ios-poster-flag.is-hot {
+    background: var(--dyn-video-s2, rgba(24, 22, 20, 0.88));
+    color: var(--dyn-video-tertiary, var(--md-sys-color-tertiary, #ffcfef));
+    border: 1px solid var(--dyn-video-tertiary-border, rgba(255, 255, 255, 0.16));
+  }
+
+  html.theme-md3 .ios-poster-flag.is-new {
+    background: var(--md-sys-color-secondary-container, var(--p-sec));
+    color: var(--md-sys-color-on-secondary-container, var(--p-on-sec));
+    border: 0;
+  }
+
+  html.theme-md3 .ios-score-badge {
+    background: var(--dyn-video-s2, rgba(24, 22, 20, 0.88));
+    color: var(--dyn-video-accent, var(--md-sys-color-primary-fixed, #ded0fe));
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-small, 8px);
+  }
+
+  /* Source manager badges aligned to borderless MD3 semantic containers */
+  html.theme-md3 .src-badge-ver,
+  html.theme-md3 .src-badge-group {
+    background: var(--md-sys-color-surface-container-high, var(--p-s3)) !important;
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut)) !important;
+    border: 0 !important;
+  }
+
+  html.theme-md3 .src-badge-active {
+    background: var(--md-sys-color-primary-container, var(--p-pc)) !important;
+    color: var(--md-sys-color-on-primary-container, var(--p-on-pc)) !important;
+    border: 0 !important;
+  }
+
+  html.theme-md3 .src-card.is-active .src-badge-active,
+  html.theme-md3 .src-card-batch.is-active .src-badge-active {
+    background: var(--md-sys-color-primary, var(--p-primary)) !important;
+    color: var(--md-sys-color-on-primary, var(--p-on-primary)) !important;
+  }
+
+  html.theme-md3 .src-badge-pin,
+  html.theme-md3 .src-badge-demo {
+    background: var(--md-sys-color-tertiary-container, var(--p-tc, var(--p-sec))) !important;
+    color: var(--md-sys-color-on-tertiary-container, var(--p-on-tc, var(--p-on-sec))) !important;
+    border: 0 !important;
+  }
+
+  /* —— 7. Pointer Hover State Layers (Android tablets / mouse / trackpad) —— */
+  @media (hover: hover) and (pointer: fine) {
+    html.theme-md3 .ios-settings-section .ios-settings-trigger.ios-button:not(:disabled):hover,
+    html.theme-md3 .ios-setting-group button.ios-settings-row.ios-button:not(:disabled):hover,
+    html.theme-md3 .ios-setting-group > button.ios-button:not(:disabled):hover {
+      background-color: var(--md-sys-color-surface-container-low, var(--p-s1));
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+    }
+
+    html.theme-md3 .ios-settings-section .ios-settings-trigger.ios-button[aria-expanded="true"]:not(:disabled):hover {
+      background-color: transparent;
+      background-image: linear-gradient(var(--md3-state-primary-hover, var(--p-hover)), var(--md3-state-primary-hover, var(--p-hover)));
+    }
+
+    html.theme-md3 .ios-settings-rail-item.ios-button:not([aria-current="location"]):not([aria-current="page"]):not([aria-selected="true"]):not(:disabled):hover {
+      background-color: transparent;
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+      color: var(--md-sys-color-on-surface, var(--p-on));
+    }
+
+    html.theme-md3 .ios-collection-link:hover,
+    html.theme-md3 .ios-topic-card.ios-button:not(:disabled):hover,
+    html.theme-md3 .ios-rank-row:not(:disabled):hover,
+    html.theme-md3 button.ios-account-card:not(:disabled):hover,
+    html.theme-md3 a.ios-account-card:hover,
+    html.theme-md3 .ios-account-card.ios-button:not(:disabled):hover {
+      background-color: var(--md-sys-color-surface-container-low, var(--p-s1));
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+      border-color: transparent;
+    }
+
+    html.theme-md3 .ios-poster:hover .ios-poster-art {
+      box-shadow: var(--md-sys-elevation-level1, var(--md3-elev-1));
+    }
+
+    html.theme-md3 .ios-poster:hover .ios-poster-art::after {
+      opacity: var(--md-sys-state-hover-state-layer-opacity, 0.08);
+    }
+
+    html.theme-md3 .hg-about-meta-card > .hg-about-meta-row.ios-button:not(:disabled):hover {
+      background-color: var(--md-sys-color-surface-container-low, var(--p-s1)) !important;
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover))) !important;
+    }
+
+    html.theme-md3 .hg-about-modal .hg-about-meta-card > .hg-about-meta-row.ios-button:not(:disabled):hover {
+      background-color: var(--md-sys-color-surface-container, var(--p-s2)) !important;
+    }
+
+    html.theme-md3 .playback-quick-tile.ios-button:not(:disabled):hover,
+    html.theme-md3 .playback-handoff-btn.ios-button:not(:disabled):hover {
+      background-color: var(--md-sys-color-surface-container, var(--p-s2)) !important;
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover))) !important;
+      border-color: transparent !important;
+    }
+  }
+
+  /* —— 8. Legacy WebView Flex-Gap Fallback (Chromium 66-83) —— */
+  html.theme-md3[data-legacy-flex-gap] .ios-settings-fields,
+  html.theme-md3[data-legacy-flex-gap] .ios-setting-group.playback-settings-group,
+  html.theme-md3[data-legacy-flex-gap] .ios-setting-group.lan-bg-group,
+  html.theme-md3[data-legacy-flex-gap] .playback-control-settings,
+  html.theme-md3[data-legacy-flex-gap] .hg-lang-list,
+  html.theme-md3[data-legacy-flex-gap] .hg-about-meta-card {
+    gap: 0 !important;
+  }
+
+  html.theme-md3[data-legacy-flex-gap] .ios-settings-fields > * + *,
+  html.theme-md3[data-legacy-flex-gap] .ios-setting-group.playback-settings-group > * + *,
+  html.theme-md3[data-legacy-flex-gap] .ios-setting-group.lan-bg-group > * + *,
+  html.theme-md3[data-legacy-flex-gap] .playback-control-settings > * + *,
+  html.theme-md3[data-legacy-flex-gap] .hg-lang-list > * + *,
+  html.theme-md3[data-legacy-flex-gap] .hg-about-meta-card > * + * {
+    margin-top: 2px;
+  }
+
+  /* —— 9. Accessibility: Reduced Motion, High Contrast / Reduced Transparency & Forced Colors —— */
+  @media (prefers-reduced-motion: reduce) {
+    html.theme-md3 .ios-settings-section .ios-settings-trigger.ios-button,
+    html.theme-md3 .ios-poster-art::after {
+      transition: none !important;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    html.theme-md3 .ios-setting-group,
+    html.theme-md3 .ios-setting-group.ios-settings-frame {
+      background: transparent;
+    }
+
+    html.theme-md3 .ios-settings-fields > .ios-settings-row,
+    html.theme-md3 .ios-settings-fields > .ios-appearance-row,
+    html.theme-md3 .ios-settings-fields > .ios-settings-disclosure,
+    html.theme-md3 .ios-settings-fields > .content-preferences-settings,
+    html.theme-md3 .ios-settings-section .ios-settings-trigger.ios-button[aria-expanded="false"],
+    html.theme-md3 .ios-account-card,
+    html.theme-md3 .ios-rank-row,
+    html.theme-md3 .ios-topic-card.ios-button,
+    html.theme-md3 .ios-collection-link {
+      border: 1px solid var(--md-sys-color-outline, var(--p-outline));
+    }
+
+    html.theme-md3 .ios-poster-badge.is-update,
+    html.theme-md3 .ios-poster-flag.is-update {
+      background: var(--md-sys-color-primary-container, var(--p-pc));
+      color: var(--md-sys-color-on-primary-container, var(--p-on-pc));
+    }
+  }
+
+  @media (forced-colors: active) {
+    html.theme-md3 .ios-settings-fields > .ios-settings-row,
+    html.theme-md3 .ios-settings-fields > .ios-appearance-row,
+    html.theme-md3 .ios-settings-fields > .ios-settings-disclosure,
+    html.theme-md3 .ios-settings-fields > .content-preferences-settings,
+    html.theme-md3 .ios-settings-section .ios-settings-trigger.ios-button,
+    html.theme-md3 .playback-control-settings > .playback-control-setting,
+    html.theme-md3 .ios-setting-group.playback-settings-group > .playback-setting-row,
+    html.theme-md3 .playback-quick-tile.ios-button,
+    html.theme-md3 .playback-handoff-btn.ios-button,
+    html.theme-md3 .playback-setting-rates .playback-rate-pills,
+    html.theme-md3 .ios-setting-group.lan-bg-group > .lan-bg-row,
+    html.theme-md3 .hg-lang-list > .hg-lang-item,
+    html.theme-md3 .hg-about-meta-card > .hg-about-meta-row,
+    html.theme-md3 .ios-account-card,
+    html.theme-md3 .ios-rank-row,
+    html.theme-md3 .ios-topic-card.ios-button,
+    html.theme-md3 .ios-collection-link,
+    html.theme-md3 .ios-poster-badge,
+    html.theme-md3 .ios-poster-flag,
+    html.theme-md3 .ios-score-badge {
+      border: 1px solid ButtonText !important;
+      box-shadow: none !important;
+    }
+
+    html.theme-md3 .ios-settings-rail-item.ios-button[aria-current="location"],
+    html.theme-md3 .ios-settings-rail-item.ios-button[aria-current="page"],
+    html.theme-md3 .ios-settings-rail-item.ios-button[aria-selected="true"],
+    html.theme-md3 .hg-lang-list > .hg-lang-item.is-active,
+    html.theme-md3 .playback-quick-tile.ios-button.is-on,
+    html.theme-md3 .playback-setting-rates .playback-rate-pills > .ios-button.playback-rate-pill.is-active,
+    html.theme-md3 .playback-setting-rates .playback-rate-pills > .ios-button.playback-rate-pill[aria-pressed="true"] {
+      background: Highlight !important;
+      color: HighlightText !important;
+      border-color: Highlight !important;
+    }
+
+    html.theme-md3 .ios-poster-art::after {
+      display: none;
+    }
+  }
+}
+
+@layer utilities {
+  /* Outrank Tailwind utility classes (bg-s2/60, size-9, rounded-(--r-sm), bg-s3, rounded-[22px], border)
+     on specific settings/card nodes while keeping strict html.theme-md3 scoping. */
+  html.theme-md3 .ios-settings-fields > .ios-settings-row[data-readonly="true"] {
+    background-color: var(--md-sys-color-surface-container-low, var(--p-s1));
+  }
+
+  html.theme-md3 .ios-settings-fields > .ios-settings-row[data-readonly="true"] > span:first-child {
+    width: 24px;
+    height: 24px;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  html.theme-md3 .ios-settings-fields > .ios-settings-row[data-readonly="true"] > span:first-child > svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  html.theme-md3 [data-continue-watching].ios-button {
+    overflow: hidden;
+    background-color: var(--md-sys-color-surface-container-low, var(--p-s1));
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+    box-shadow: none;
+  }
+
+  html.theme-md3 [data-continue-watching].ios-button:not(:disabled):active {
+    scale: 1;
+    transform: none;
+    opacity: 1;
+  }
+
+  html.theme-md3 .ios-surface:not(.a-toast):not(.ios-setting-group):not(.video-details-cover):not(.ios-account-card) {
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+  }
+
+  html.theme-md3 [data-pin-board].ios-surface,
+  html.theme-md3 [data-followed-board].ios-surface,
+  html.theme-md3 [data-author-list].ios-surface,
+  html.theme-md3 .ios-surface.rounded-\(--r-lg\):not(.a-toast):not(.ios-setting-group):not(.video-details-cover) {
+    border-radius: var(--md-sys-shape-corner-large, 16px);
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    html.theme-md3 [data-continue-watching].ios-button,
+    html.theme-md3 .ios-surface:not(.a-toast):not(.ios-setting-group):not(.video-details-cover):not(.ios-account-card) {
+      border: 1px solid var(--md-sys-color-outline, var(--p-outline));
+    }
+  }
+
+  @media (forced-colors: active) {
+    html.theme-md3 [data-continue-watching].ios-button,
+    html.theme-md3 .ios-surface:not(.a-toast):not(.ios-setting-group):not(.video-details-cover):not(.ios-account-card) {
+      border: 1px solid ButtonText;
+    }
+  }
+}

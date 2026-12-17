@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="400" viewBox="0 0 660 400" role="img" aria-label="HGhubX macOS disk image background">
+  <defs>
+    <!-- Cool luminous studio backdrop: keeps macOS Finder's black icon labels crisp in both Light and Dark Mode -->
+    <linearGradient id="bg-base" x1="0" y1="0" x2="660" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f5fafd"/>
+      <stop offset="0.52" stop-color="#edf5f9"/>
+      <stop offset="1" stop-color="#e3eef5"/>
+    </linearGradient>
+
+    <!-- Brand aurora washes echoing HGhubX icon palette (#06465b, #60cdff, #b1f5dc) -->
+    <radialGradient id="glow-cyan" cx="155" cy="18" r="290" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#60cdff" stop-opacity="0.22"/>
+      <stop offset="0.55" stop-color="#60cdff" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#60cdff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-mint" cx="515" cy="24" r="265" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b1f5dc" stop-opacity="0.34"/>
+      <stop offset="0.58" stop-color="#b1f5dc" stop-opacity="0.09"/>
+      <stop offset="1" stop-color="#b1f5dc" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-depth" cx="330" cy="420" r="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#06465b" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#06465b" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Subtle icon pedestal aura -->
+    <radialGradient id="app-aura" cx="176" cy="200" r="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#60cdff" stop-opacity="0.16"/>
+      <stop offset="0.7" stop-color="#60cdff" stop-opacity="0.03"/>
+      <stop offset="1" stop-color="#60cdff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="drop-aura" cx="484" cy="200" r="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b1f5dc" stop-opacity="0.24"/>
+      <stop offset="0.7" stop-color="#60cdff" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#60cdff" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Frosted studio surfaces -->
+    <linearGradient id="card-app" x1="90" y1="114" x2="262" y2="318" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.90"/>
+      <stop offset="1" stop-color="#f6fbfe" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="card-drop" x1="398" y1="114" x2="570" y2="318" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="#eef7fc" stop-opacity="0.54"/>
+    </linearGradient>
+
+    <!-- Brand accents -->
+    <linearGradient id="brand-x" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b8ec2"/>
+      <stop offset="1" stop-color="#06465b"/>
+    </linearGradient>
+    <linearGradient id="accent-bar" x1="306" y1="0" x2="354" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#60cdff"/>
+      <stop offset="1" stop-color="#58d6ad"/>
+    </linearGradient>
+    <linearGradient id="trail-left" x1="274" y1="200" x2="304" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#60cdff" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#0b8ec2" stop-opacity="0.52"/>
+    </linearGradient>
+    <linearGradient id="trail-right" x1="356" y1="200" x2="386" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0b8ec2" stop-opacity="0.52"/>
+      <stop offset="1" stop-color="#06465b" stop-opacity="0.34"/>
+    </linearGradient>
+    <linearGradient id="badge-grad" x1="310" y1="180" x2="350" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.98"/>
+      <stop offset="1" stop-color="#eef7fb" stop-opacity="0.94"/>
+    </linearGradient>
+
+    <!-- Soft studio shadows -->
+    <filter id="shadow-card" x="-16%" y="-14%" width="132%" height="136%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#06374a" flood-opacity="0.075"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#06374a" flood-opacity="0.045"/>
+    </filter>
+    <filter id="shadow-badge" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#06374a" flood-opacity="0.12"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#06374a" flood-opacity="0.06"/>
+    </filter>
+
+    <!-- Architectural micro-dot pattern -->
+    <pattern id="dot-grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="11" cy="11" r="0.85" fill="#06465b" fill-opacity="0.055"/>
+    </pattern>
+    <radialGradient id="dot-fade" cx="330" cy="200" r="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="0.72" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="dot-mask">
+      <rect width="660" height="400" fill="url(#dot-fade)"/>
+    </mask>
+  </defs>
+
+  <!-- Layered studio background -->
+  <rect width="660" height="400" fill="url(#bg-base)"/>
+  <rect width="660" height="400" fill="url(#glow-cyan)"/>
+  <rect width="660" height="400" fill="url(#glow-mint)"/>
+  <rect width="660" height="400" fill="url(#glow-depth)"/>
+  <rect width="660" height="400" fill="url(#dot-grid)" mask="url(#dot-mask)"/>
+
+  <!-- Subtle top hairline sheen -->
+  <line x1="0" y1="0.5" x2="660" y2="0.5" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1"/>
+
+  <!-- Minimalist brand wordmark header -->
+  <g text-anchor="middle">
+    <text x="330" y="64" font-family="'SF Pro Display', 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="24" font-weight="700" letter-spacing="-0.5" fill="#082430">
+      HGhub<tspan fill="url(#brand-x)" font-weight="800">X</tspan>
+    </text>
+    <rect x="308" y="76" width="44" height="3" rx="1.5" fill="url(#accent-bar)" opacity="0.85"/>
+  </g>
+
+  <!-- Left card: HGhubX.app icon pedestal (icon center: 176, 200; label below) -->
+  <g filter="url(#shadow-card)">
+    <rect x="90" y="114" width="172" height="204" rx="28" fill="url(#card-app)"/>
+    <rect x="90.5" y="114.5" width="171" height="203" rx="27.5" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1"/>
+    <rect x="90" y="114" width="172" height="204" rx="28" fill="none" stroke="#06465b" stroke-opacity="0.08" stroke-width="1"/>
+  </g>
+  <circle cx="176" cy="200" r="74" fill="url(#app-aura)"/>
+
+  <!-- Right card: Applications drop target (icon center: 484, 200; label below) -->
+  <g>
+    <rect x="398" y="114" width="172" height="204" rx="28" fill="url(#card-drop)"/>
+    <rect x="399" y="115" width="170" height="202" rx="27" fill="none" stroke="#0b8ec2" stroke-opacity="0.34" stroke-width="1.5" stroke-dasharray="6 5"/>
+  </g>
+  <circle cx="484" cy="200" r="74" fill="url(#drop-aura)"/>
+
+  <!-- Center directional drag track & glass arrow badge -->
+  <g>
+    <line x1="274" y1="200" x2="300" y2="200" stroke="url(#trail-left)" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 5"/>
+    <line x1="360" y1="200" x2="380" y2="200" stroke="url(#trail-right)" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 5"/>
+    <path d="M378 194.5 L384 200 L378 205.5" fill="none" stroke="#06465b" stroke-opacity="0.48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Frosted center circular arrow badge -->
+    <g filter="url(#shadow-badge)">
+      <circle cx="330" cy="200" r="22" fill="url(#badge-grad)"/>
+      <circle cx="330" cy="200" r="21.5" fill="none" stroke="#06465b" stroke-opacity="0.11" stroke-width="1"/>
+      <path d="M322 200 H338 M332.5 194.5 L338.5 200 L332.5 205.5" fill="none" stroke="#06465b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- Bottom language-neutral installation cue pill with crisp vector arrow -->
+  <g>
+    <rect x="218" y="344" width="224" height="28" rx="14" fill="#ffffff" fill-opacity="0.76" stroke="#06465b" stroke-opacity="0.09" stroke-width="1"/>
+    <text x="311" y="362" text-anchor="end" font-family="'SF Pro Text', 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.2" fill="#234555">HGhubX.app</text>
+    <path d="M321 358 H334 M330.2 354.5 L334.2 358 L330.2 361.5" fill="none" stroke="#0b8ec2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="344" y="362" text-anchor="start" font-family="'SF Pro Text', 'Noto Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.2" fill="#234555">Applications</text>
+  </g>
+</svg>

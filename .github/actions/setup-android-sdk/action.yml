@@ -1,0 +1,84 @@
+name: Setup Android SDK and NDK
+description: Configure Java 17, Gradle cache, Android SDK 36, Build-Tools 36.0.0, and NDK 28.2.13676358.
+
+inputs:
+  cache-gradle:
+    description: "Whether to restore/save ~/.gradle/caches and ~/.gradle/wrapper"
+    required: false
+    default: "true"
+  gradle-cache-key:
+    description: "Primary cache key prefix for Gradle caches and wrapper"
+    required: false
+    default: "android-gradle-v1"
+  gradle-restore-keys:
+    description: "Optional additional fallback restore keys for Gradle caches and wrapper"
+    required: false
+    default: ""
+  cache-read-only:
+    description: "Restore Gradle cache without saving (avoids cache writes in read-only jobs)"
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: "17"
+    - name: Cache Gradle packages and wrapper
+      if: inputs.cache-gradle == 'true' && inputs.cache-read-only != 'true'
+      uses: actions/cache@v6
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: ${{ inputs.gradle-cache-key }}-${{ hashFiles('src-tauri/Cargo.lock', 'package.json') }}
+        restore-keys: |
+          ${{ inputs.gradle-cache-key }}-
+          ${{ inputs.gradle-restore-keys }}
+    - name: Restore Gradle packages and wrapper (read-only)
+      if: inputs.cache-gradle == 'true' && inputs.cache-read-only == 'true'
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: ${{ inputs.gradle-cache-key }}-${{ hashFiles('src-tauri/Cargo.lock', 'package.json') }}
+        restore-keys: |
+          ${{ inputs.gradle-cache-key }}-
+          ${{ inputs.gradle-restore-keys }}
+    - name: 准备 Android SDK / NDK
+      shell: bash
+      run: |
+        SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+        echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+        SDKM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+        MISSING=()
+        [ -x "$SDK/platform-tools/adb" ] || MISSING+=("platform-tools")
+        [ -f "$SDK/platforms/android-36/android.jar" ] || MISSING+=("platforms;android-36")
+        [ -x "$SDK/build-tools/36.0.0/aapt2" ] || MISSING+=("build-tools;36.0.0")
+        [ -f "$SDK/ndk/28.2.13676358/source.properties" ] || MISSING+=("ndk;28.2.13676358")
+        if [ "${#MISSING[@]}" -gt 0 ]; then
+          echo "Installing missing Android SDK components: ${MISSING[*]}"
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" --install "${MISSING[@]}"
+        else
+          echo "All required Android SDK/NDK components already present under $SDK; skipping sdkmanager --install"
+          if [ ! -f "$SDK/licenses/android-sdk-license" ]; then
+            yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          fi
+        fi
+        NDK="$SDK/ndk/28.2.13676358"
+        echo "NDK_HOME=$NDK" >> "$GITHUB_ENV"
+        LLVM="$NDK/toolchains/llvm/prebuilt/linux-x86_64"
+        if [ -d "$LLVM/lib64" ] && ls "$LLVM/lib64"/libclang.so* >/dev/null 2>&1; then
+          echo "LIBCLANG_PATH=$LLVM/lib64" >> "$GITHUB_ENV"
+        elif [ -d "$LLVM/lib" ] && ls "$LLVM/lib"/libclang.so* >/dev/null 2>&1; then
+          echo "LIBCLANG_PATH=$LLVM/lib" >> "$GITHUB_ENV"
+        fi
+        SYSROOT="$LLVM/sysroot"
+        echo "BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android=--sysroot=$SYSROOT --target=aarch64-linux-android24" >> "$GITHUB_ENV"
+        echo "BINDGEN_EXTRA_CLANG_ARGS_armv7_linux_androideabi=--sysroot=$SYSROOT --target=armv7a-linux-androideabi24" >> "$GITHUB_ENV"
+        echo "BINDGEN_EXTRA_CLANG_ARGS_x86_64_linux_android=--sysroot=$SYSROOT --target=x86_64-linux-android24" >> "$GITHUB_ENV"
+        ls "$SDK/ndk"

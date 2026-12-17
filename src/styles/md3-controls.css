@@ -1,0 +1,1082 @@
+/* ===================================================================
+   Android Native Material Design 3 + M3 Expressive Core Controls
+   Strictly scoped under html.theme-md3 (standard Android only).
+   Non-Android platforms (iOS/macOS/Windows/Linux/HarmonyOS) and Android TV
+   never attach html.theme-md3 and stay 100% untouched.
+   Plain CSS2.1/3 selectors only (Chrome 66+ / Safari 13+ safe);
+   zero unguarded :has()/:is(), zero backdrop-filter (#240).
+   =================================================================== */
+
+@layer theme, base, components, utilities;
+
+@layer base {
+  /* Keep default ripple containing-block positioning in @layer base (matching ios.css:75-77)
+     so every @layer components/@layer utilities position:absolute|fixed button wins cleanly. */
+  html.theme-md3 .ios-button,
+  html.theme-md3 .ios-btn {
+    position: relative;
+  }
+}
+
+@layer components {
+  /* —— 1. Native MD3 Switch (52x32 track, 16px OFF -> 24px ON -> 28px pressed, 40x40 halo; compositor-only transform) —— */
+  html.theme-md3 .ios-switch {
+    --md3-switch-x: 2px;
+    --md3-switch-scale: 0.6667;
+    --md3-switch-halo-scale: 1.5;
+  }
+
+  html.theme-md3 .ios-switch[data-state="on"] {
+    --md3-switch-x: 22px;
+    --md3-switch-scale: 1;
+    --md3-switch-halo-scale: 1;
+  }
+
+  html.theme-md3 .ios-switch:not(:disabled):active,
+  html.theme-md3 .ios-switch[data-state="on"]:not(:disabled):active {
+    --md3-switch-scale: 1.1667;
+    --md3-switch-halo-scale: 0.8571;
+  }
+
+  html.theme-md3 .ios-switch:disabled {
+    opacity: var(--md-sys-state-disabled-content-opacity, 0.38);
+  }
+
+  html.theme-md3 .ios-switch-track {
+    width: 52px;
+    height: 32px;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background: var(--md-sys-color-surface-container-highest, var(--p-s4));
+    border: 2px solid var(--md-sys-color-outline, var(--p-outline, var(--p-dim)));
+    box-shadow: none;
+    overflow: visible;
+    transition: background-color 150ms ease, border-color 150ms ease;
+    transition:
+      background-color 150ms var(--md-sys-motion-easing-expressive-fast-effects, ease),
+      border-color 150ms var(--md-sys-motion-easing-expressive-fast-effects, ease);
+  }
+
+  html.theme-md3 .ios-switch[data-state="on"] .ios-switch-track {
+    background: var(--md-sys-color-primary, var(--p-primary));
+    border: 2px solid var(--md-sys-color-primary, var(--p-primary));
+  }
+
+  html.theme-md3 .ios-switch-thumb {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    margin-top: -12px;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background: var(--md-sys-color-outline, var(--p-outline, var(--p-dim)));
+    color: var(--md-sys-color-surface-container-highest, var(--p-s4));
+    box-shadow: none;
+    transform-origin: center center;
+    transform: translate3d(var(--md3-switch-x), 0, 0) scale(var(--md3-switch-scale));
+    scale: 1;
+    transition:
+      transform 250ms cubic-bezier(0.2, 0, 0, 1),
+      background-color 150ms ease,
+      color 150ms ease;
+    transition:
+      transform 250ms var(--md-sys-motion-easing-expressive-fast-spatial, cubic-bezier(0.2, 0, 0, 1)),
+      background-color 150ms var(--md-sys-motion-easing-expressive-fast-effects, ease),
+      color 150ms var(--md-sys-motion-easing-expressive-fast-effects, ease);
+  }
+
+  html.theme-md3 .ios-switch[data-state="on"] .ios-switch-thumb {
+    background: var(--md-sys-color-on-primary, var(--p-on-primary));
+    color: var(--md-sys-color-on-primary-container, var(--md-sys-color-primary, var(--p-primary)));
+    border: 0;
+    box-shadow: none;
+  }
+
+  /* Keep composited transform active on press while cancelling legacy dynamic box-shadow ring */
+  html.theme-md3 .ios-switch:not(:disabled):active .ios-switch-thumb,
+  html.theme-md3 .ios-switch[data-state="on"]:not(:disabled):active .ios-switch-thumb {
+    scale: 1;
+    transform: translate3d(var(--md3-switch-x), 0, 0) scale(var(--md3-switch-scale));
+    box-shadow: none;
+  }
+
+  /* 40x40px circular MD3 state-layer halo centered on the thumb (counter-scaled to stay 40px) */
+  html.theme-md3 .ios-switch-thumb::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+    margin-left: -20px;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background: var(--md-sys-color-on-surface, var(--p-on));
+    opacity: 0;
+    transform: scale(var(--md3-switch-halo-scale, 1));
+    pointer-events: none;
+    transition: opacity 150ms ease, background-color 150ms ease;
+  }
+
+  html.theme-md3 .ios-switch[data-state="on"] .ios-switch-thumb::before {
+    background: var(--md-sys-color-primary, var(--p-primary));
+  }
+
+  html.theme-md3 .ios-switch:not(:disabled):active .ios-switch-thumb::before,
+  html.theme-md3 .ios-switch[data-state="on"]:not(:disabled):active .ios-switch-thumb::before {
+    opacity: var(--md-sys-state-pressed-state-layer-opacity, 0.10);
+  }
+
+  /* Iconless 16px OFF thumb; crisp 16px check inside 24px ON thumb */
+  html.theme-md3 .ios-switch-mark.is-off {
+    display: none;
+  }
+
+  html.theme-md3 .ios-switch-mark.is-on {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* —— 2. Native MD3 Buttons + M3 Expressive Corner Morph —— */
+  /* Remove iOS press-shrink across buttons, icon buttons, chips, and auth submits */
+  html.theme-md3 .ios-button:not(:disabled):not(.ios-overlay-backdrop):not(.ios-switch):active,
+  html.theme-md3 .ios-btn:not(:disabled):active,
+  html.theme-md3 .ios-icon-button:not(:disabled):active,
+  html.theme-md3 .ios-auth-submit:not(:disabled):active,
+  html.theme-md3 .pressable:not(:disabled):active,
+  html.theme-md3 .ios-filter-pill:not(:disabled):active,
+  html.theme-md3 .ios-filter-pill[aria-pressed="true"]:not(:disabled):active,
+  html.theme-md3 .ios-sort-pill.is-active:not(:disabled):active,
+  html.theme-md3 .tag-page-pin.ios-button:not(:disabled):active {
+    scale: 1;
+    opacity: 1;
+  }
+
+  /* <MdRipple> owns the pressed state layer; clear legacy flat gradient press tint */
+  html.theme-md3 .ios-button:not(:disabled):not([data-card]):not(.ios-overlay-backdrop):not(.ios-switch):active {
+    background-image: none;
+  }
+
+  html.theme-md3 .ios-button:disabled {
+    opacity: var(--md-sys-state-disabled-content-opacity, 0.38);
+  }
+
+  html.theme-md3 .ios-button-primary,
+  html.theme-md3 .ios-button-secondary,
+  html.theme-md3 .ios-button-danger,
+  html.theme-md3 .ios-button-ghost[data-explicit-variant="ghost"]:not(.src-card-more):not(.ios-icon-button),
+  html.theme-md3 .ios-auth-submit,
+  html.theme-md3 .ios-btn {
+    overflow: hidden;
+    min-height: 40px;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    font-size: var(--md-sys-typescale-label-large-size, 14px);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    line-height: var(--md-sys-typescale-label-large-line-height, 20px);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking, 0.00625rem);
+    box-shadow: none;
+    transition:
+      border-radius 150ms cubic-bezier(0.2, 0, 0, 1),
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease,
+      opacity 150ms ease;
+    transition:
+      border-radius 150ms var(--md-sys-motion-easing-expressive-fast-spatial, cubic-bezier(0.2, 0, 0, 1)),
+      background-color 150ms var(--md-sys-motion-easing-expressive-fast-effects, ease),
+      color 150ms var(--md-sys-motion-easing-expressive-fast-effects, ease),
+      border-color 150ms var(--md-sys-motion-easing-expressive-fast-effects, ease),
+      opacity 150ms var(--md-sys-motion-easing-expressive-fast-effects, ease);
+  }
+
+  /* Primary / Filled Button */
+  html.theme-md3 .ios-button-primary,
+  html.theme-md3 .ios-icon-button.ios-button-primary {
+    background-color: var(--md-sys-color-primary, var(--p-primary));
+    color: var(--md-sys-color-on-primary, var(--p-on-primary));
+    border: 0;
+    box-shadow: none;
+  }
+
+  /* Secondary / Filled Tonal Button (subtle outline-variant edge in light mode prevents
+     blending on elevated tonal containers; switches to MD3 Outlined Button inside s3 dialogs/prompts) */
+  html.theme-md3 .ios-button-secondary {
+    background-color: var(--md-sys-color-secondary-container, var(--p-sec));
+    color: var(--md-sys-color-on-secondary-container, var(--p-on-sec));
+    border: 0;
+    box-shadow: none;
+  }
+
+  html.theme-md3.theme-light .ios-button-secondary {
+    border: 1px solid var(--md-sys-color-outline-variant, var(--p-outline-variant, var(--ios-edge)));
+  }
+
+  html.theme-md3 .ios-dialog:not([data-confirm-dialog="true"]) .ios-button-secondary,
+  html.theme-md3 .hg-upd-prompt .ios-button-secondary {
+    background-color: transparent;
+    color: var(--md-sys-color-primary, var(--p-primary));
+    border: 1px solid var(--md-sys-color-outline, var(--p-outline, var(--ios-edge)));
+    box-shadow: none;
+  }
+
+  /* Ghost / Text Button (explicit variant="ghost" actions only; cards/chips/rows unaffected) */
+  html.theme-md3 .ios-button-ghost[data-explicit-variant="ghost"]:not(.src-card-more):not(.ios-icon-button) {
+    background-color: transparent;
+    color: var(--md-sys-color-primary, var(--p-primary));
+    border: 0;
+    box-shadow: none;
+  }
+
+  /* Danger / Destructive Filled Button (uses semantic error / on-error consistently across
+     SPEC_2025 & SPEC_2021 light/dark themes instead of saturated light error-container) */
+  html.theme-md3 .ios-button-danger,
+  html.theme-md3 .ios-button-danger.ios-auth-submit {
+    background-color: var(--md-sys-color-error, var(--p-danger));
+    color: var(--md-sys-color-on-error, var(--p-on-danger));
+    border: 0;
+    box-shadow: none;
+  }
+
+  html.theme-md3 .ios-auth-submit {
+    min-height: 48px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  html.theme-md3 .ios-icon-button {
+    overflow: hidden;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+  }
+
+  /* M3 Expressive Corner Morph: pill buttons morph 9999px -> 12px while pressed */
+  html.theme-md3 .ios-button-primary:not(:disabled):active,
+  html.theme-md3 .ios-button-secondary:not(:disabled):active,
+  html.theme-md3 .ios-button-danger:not(:disabled):active,
+  html.theme-md3 .ios-button-ghost[data-explicit-variant="ghost"]:not(.src-card-more):not(.ios-icon-button):not(:disabled):active,
+  html.theme-md3 .ios-auth-submit:not(:disabled):active,
+  html.theme-md3 .ios-btn:not(:disabled):active {
+    border-radius: var(--md-sys-shape-corner-medium, 12px);
+  }
+
+  /* —— 3. Native MD3 Outlined Segmented Button —— */
+  html.theme-md3 .ios-segmented > .ios-segmented-indicator,
+  html.theme-md3 .ios-segmented > .ios-segmented-thumb {
+    display: none;
+  }
+
+  html.theme-md3 .ios-segmented {
+    --segment-gap: 0px;
+    min-height: 40px;
+    padding: 0;
+    gap: 0;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    border: 1px solid var(--md-sys-color-outline, var(--p-outline, var(--ios-edge)));
+    background: transparent;
+    box-shadow: none;
+    overflow: hidden;
+  }
+
+  html.theme-md3 .ios-segmented > .ios-segmented-items {
+    gap: 0;
+  }
+
+  html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button {
+    position: relative;
+    overflow: hidden;
+    min-height: 40px;
+    min-block-size: 40px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--md-sys-color-on-surface, var(--p-on));
+    font-size: var(--md-sys-typescale-label-large-size, 14px);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    line-height: var(--md-sys-typescale-label-large-line-height, 20px);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking, 0.00625rem);
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button + .ios-button {
+    border-left: 1px solid var(--md-sys-color-outline, var(--p-outline, var(--ios-edge)));
+  }
+
+  html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button[aria-pressed="true"],
+  html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button[aria-selected="true"],
+  html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button[data-selected="true"],
+  html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button.is-active {
+    background-color: var(--md-sys-color-secondary-container, var(--p-sec));
+    color: var(--md-sys-color-on-secondary-container, var(--p-on-sec)) !important;
+  }
+
+  /* Crisp Material leading checkmark on selected segment (empty content prevents TalkBack noise) */
+  html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button[aria-pressed="true"]::before,
+  html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button[aria-selected="true"]::before,
+  html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button[data-selected="true"]::before,
+  html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button.is-active::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") no-repeat center / 16px 16px;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") no-repeat center / 16px 16px;
+  }
+
+  /* Narrow container adaptation matching Lesson 53 (4-5 segment controls on 320-390px screens) */
+  @container (max-width: 479px) {
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button {
+      padding: 8px 6px;
+      font-size: 13px;
+    }
+  }
+
+  @container (max-width: 420px) {
+    html.theme-md3 .ios-segmented {
+      --segment-gap: 0px;
+      padding: 0;
+    }
+
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button {
+      padding: 6px 4px;
+      font-size: 12px;
+      line-height: 1.25;
+      white-space: normal;
+      text-align: center;
+      overflow-wrap: break-word;
+    }
+
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button[aria-pressed="true"]::before,
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button[aria-selected="true"]::before,
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button[data-selected="true"]::before,
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button.is-active::before {
+      width: 14px;
+      height: 14px;
+      margin-right: 4px;
+      -webkit-mask-size: 14px 14px;
+      mask-size: 14px 14px;
+    }
+
+    html.theme-md3 .ios-segmented[style*="--segment-count: 5"] > .ios-segmented-items > .ios-button,
+    html.theme-md3 .ios-segmented[style*="--segment-count:5"] > .ios-segmented-items > .ios-button {
+      padding: 6px 2px;
+      font-size: 11px;
+    }
+
+    html.theme-md3 .ios-segmented[style*="--segment-count: 5"] > .ios-segmented-items > .ios-button[aria-pressed="true"]::before,
+    html.theme-md3 .ios-segmented[style*="--segment-count:5"] > .ios-segmented-items > .ios-button[aria-pressed="true"]::before {
+      width: 12px;
+      height: 12px;
+      margin-right: 2px;
+      -webkit-mask-size: 12px 12px;
+      mask-size: 12px 12px;
+    }
+  }
+
+  /* —— 4. Native MD3 Filter Chips (placed before Primary Tabs so tab strip rules win cleanly) —— */
+  /* Keep overflow visible so SearchHistory's .ios-history-chip-remove (-7px corner badge) is never clipped;
+     .md3-ripple-host clips ripples via its own overflow:hidden + border-radius:inherit. */
+  html.theme-md3 .ios-filter-pill,
+  html.theme-md3 .ios-sort-pill,
+  html.theme-md3 .ios-source-pill.ios-button {
+    min-height: 32px;
+    min-block-size: 32px;
+    min-inline-size: 0;
+    padding: 0 12px;
+    border-radius: var(--md-sys-shape-corner-small, 8px);
+    border: 1px solid var(--md-sys-color-outline-variant, var(--p-outline-variant, var(--ios-edge)));
+    background-color: transparent;
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+    font-size: var(--md-sys-typescale-label-large-size, 14px);
+    font-weight: var(--md-sys-typescale-label-large-weight, 500);
+    line-height: var(--md-sys-typescale-label-large-line-height, 20px);
+    letter-spacing: var(--md-sys-typescale-label-large-tracking, 0.00625rem);
+    box-shadow: none;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+
+  @media (pointer: coarse) {
+    /* Outrank ios.css coarse-pointer 44px fallback so MD3 Filter Chips keep 32dp visual height */
+    html.theme-md3 .ios-button.ios-filter-pill:not(.is-toolbar-action):not(.ios-post-action):not([data-card]),
+    html.theme-md3 .ios-button.ios-source-pill:not([data-card]):not(.ios-overlay-backdrop):not(.win-caption-tool) {
+      min-height: 32px;
+      min-block-size: 32px;
+      min-inline-size: 0;
+    }
+
+    html.theme-md3 .ios-button.ios-filter-pill.is-toolbar-action:not([data-card]):not(.ios-overlay-backdrop):not(.win-caption-tool) {
+      min-height: 40px;
+      min-block-size: 40px;
+      min-inline-size: 40px;
+    }
+
+    html.theme-md3 .ios-button.ios-post-action.ios-filter-pill:not([data-card]):not(.ios-overlay-backdrop):not(.win-caption-tool) {
+      min-height: 36px;
+      min-block-size: 36px;
+      min-inline-size: 0;
+    }
+
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button:not([data-card]):not(.ios-overlay-backdrop):not(.win-caption-tool) {
+      min-height: 40px;
+      min-block-size: 40px;
+      min-inline-size: 0;
+    }
+  }
+
+  html.theme-md3 .ios-filter-pill.is-icon,
+  html.theme-md3 .ios-sort-pill.is-icon {
+    width: 36px;
+    min-width: 36px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+  }
+
+  html.theme-md3 .ios-filter-pill.is-labeled,
+  html.theme-md3 .ios-sort-pill.is-labeled {
+    padding: 0 12px;
+    gap: 6px;
+  }
+
+  html.theme-md3 .ios-filter-pill.is-toolbar-action {
+    min-height: 40px;
+    padding: 0 14px;
+  }
+
+  html.theme-md3 .ios-post-action.ios-filter-pill {
+    min-height: 36px;
+    padding: 0 14px;
+    color: var(--md-sys-color-on-surface, var(--p-on));
+  }
+
+  html.theme-md3 .ios-filter-pill.is-active,
+  html.theme-md3 .ios-filter-pill[aria-pressed="true"],
+  html.theme-md3 .ios-filter-pill[aria-selected="true"],
+  html.theme-md3 .ios-filter-pill[data-selected="true"],
+  html.theme-md3 .ios-post-action.ios-filter-pill[aria-pressed="true"],
+  html.theme-md3 .ios-sort-pill.is-active {
+    background-color: var(--md-sys-color-secondary-container, var(--p-sec));
+    color: var(--md-sys-color-on-secondary-container, var(--p-on-sec));
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  html.theme-md3 .tag-pin-pill[data-pinned="true"][data-pin-surface="group"],
+  html.theme-md3 .tag-pin-pill[data-following="true"] {
+    background-color: var(--md-sys-color-primary-container, var(--p-pc));
+    border-color: var(--md-sys-color-primary, var(--p-primary));
+    color: var(--md-sys-color-on-primary-container, var(--p-on-pc));
+  }
+
+  html.theme-md3 .ios-history-chip-remove {
+    border-color: var(--md-sys-color-outline-variant, var(--p-outline-variant, var(--ios-edge)));
+    background: var(--md-sys-color-surface-container-high, var(--p-s3));
+    color: var(--md-sys-color-on-surface, var(--p-on));
+    box-shadow: var(--md-sys-elevation-level1, none);
+  }
+
+  /* —— 5. Native MD3 Primary Tabs (48dp height, flat buttons, 3px bottom indicator bar) —— */
+  html.theme-md3 .ios-channel-tabs {
+    min-height: 48px;
+    padding-bottom: 0 !important;
+    background: var(--md-sys-color-surface, var(--p-bg));
+    border-bottom: 1px solid var(--md-sys-color-outline-variant, var(--p-outline-variant, var(--ios-edge)));
+    transition: background-color 200ms var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+
+  html.theme-md3 .ios-subpage-header.is-scrolled .ios-channel-tabs {
+    background: var(--md-sys-color-surface-container, var(--p-s2));
+  }
+
+  html.theme-md3 .ios-channel-tab-strip {
+    min-height: 48px;
+    gap: 0;
+    align-items: stretch;
+  }
+
+  html.theme-md3 .ios-channel-tabs.scroll-x {
+    gap: 0 !important;
+    align-items: stretch;
+  }
+
+  html.theme-md3 .ios-channel-tab-strip > .ios-filter-pill:not(.ios-sort-pill),
+  html.theme-md3 .ios-channel-tabs > .ios-filter-pill:not(.ios-sort-pill),
+  html.theme-md3 .ios-channel-tab {
+    position: relative;
+    overflow: hidden;
+    min-height: 48px;
+    min-block-size: 48px;
+    min-inline-size: 0;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    font-size: var(--md-sys-typescale-title-small-size, 14px);
+    font-weight: var(--md-sys-typescale-title-small-weight, 500);
+    line-height: var(--md-sys-typescale-title-small-line-height, 20px);
+    letter-spacing: var(--md-sys-typescale-title-small-tracking, 0.00625rem);
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+    transition: color 150ms ease, background-color 150ms ease;
+  }
+
+  @media (pointer: coarse) {
+    html.theme-md3 .ios-channel-tab-strip > .ios-button.ios-filter-pill:not(.ios-sort-pill):not([data-card]),
+    html.theme-md3 .ios-channel-tabs > .ios-button.ios-filter-pill:not(.ios-sort-pill):not([data-card]) {
+      min-height: 48px;
+      min-block-size: 48px;
+      min-inline-size: 0;
+    }
+  }
+
+  html.theme-md3 .ios-channel-tab-strip > .ios-filter-pill:not(.ios-sort-pill)[aria-pressed="true"],
+  html.theme-md3 .ios-channel-tab-strip > .ios-filter-pill:not(.ios-sort-pill)[aria-selected="true"],
+  html.theme-md3 .ios-channel-tab-strip > .ios-filter-pill:not(.ios-sort-pill)[data-selected="true"],
+  html.theme-md3 .ios-channel-tab-strip > .ios-filter-pill:not(.ios-sort-pill).is-active,
+  html.theme-md3 .ios-channel-tabs > .ios-filter-pill:not(.ios-sort-pill)[aria-pressed="true"],
+  html.theme-md3 .ios-channel-tabs > .ios-filter-pill:not(.ios-sort-pill)[aria-selected="true"],
+  html.theme-md3 .ios-channel-tabs > .ios-filter-pill:not(.ios-sort-pill)[data-selected="true"],
+  html.theme-md3 .ios-channel-tabs > .ios-filter-pill:not(.ios-sort-pill).is-active,
+  html.theme-md3 .ios-channel-tab[aria-pressed="true"],
+  html.theme-md3 .ios-channel-tab[aria-selected="true"],
+  html.theme-md3 .ios-channel-tab[data-selected="true"],
+  html.theme-md3 .ios-channel-tab.is-active {
+    background-color: transparent;
+    border-color: transparent;
+    color: var(--md-sys-color-primary, var(--p-primary));
+    font-weight: 600;
+    box-shadow: none;
+  }
+
+  html.theme-md3 .ios-channel-tab-strip > .ios-filter-pill:not(.ios-sort-pill)[aria-pressed="true"]::after,
+  html.theme-md3 .ios-channel-tab-strip > .ios-filter-pill:not(.ios-sort-pill)[aria-selected="true"]::after,
+  html.theme-md3 .ios-channel-tab-strip > .ios-filter-pill:not(.ios-sort-pill)[data-selected="true"]::after,
+  html.theme-md3 .ios-channel-tab-strip > .ios-filter-pill:not(.ios-sort-pill).is-active::after,
+  html.theme-md3 .ios-channel-tabs > .ios-filter-pill:not(.ios-sort-pill)[aria-pressed="true"]::after,
+  html.theme-md3 .ios-channel-tabs > .ios-filter-pill:not(.ios-sort-pill)[aria-selected="true"]::after,
+  html.theme-md3 .ios-channel-tabs > .ios-filter-pill:not(.ios-sort-pill)[data-selected="true"]::after,
+  html.theme-md3 .ios-channel-tabs > .ios-filter-pill:not(.ios-sort-pill).is-active::after,
+  html.theme-md3 .ios-channel-tab[aria-pressed="true"]::after,
+  html.theme-md3 .ios-channel-tab[aria-selected="true"]::after,
+  html.theme-md3 .ios-channel-tab[data-selected="true"]::after,
+  html.theme-md3 .ios-channel-tab.is-active::after {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background-color: var(--md-sys-color-primary, var(--p-primary));
+    pointer-events: none;
+  }
+
+  /* —— 6. Native MD3 Outlined Text Field & 56dp Search Bar —— */
+  /* Specificity (0,4,1) outranks ios.css @media (pointer:fine) .ios-input:not(...):not(...):not(...) (0,4,0) */
+  html.theme-md3 .ios-input:not(.ios-inline-search-input):not(.skip-secs-input),
+  html.theme-md3 textarea.ios-input.ios-textarea,
+  html.theme-md3 .ios-field .ios-input {
+    min-height: 48px;
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    background: transparent;
+    border: 1px solid var(--md-sys-color-outline, var(--p-outline, var(--ios-edge)));
+    color: var(--md-sys-color-on-surface, var(--p-on));
+    box-shadow: none;
+    caret-color: var(--md-sys-color-primary, var(--p-primary));
+    transition: border-color 150ms ease;
+  }
+
+  html.theme-md3 .skip-secs-input.ios-input {
+    min-height: 44px;
+    height: 44px;
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    background: transparent;
+    border: 1px solid var(--md-sys-color-outline, var(--p-outline, var(--ios-edge)));
+    color: var(--md-sys-color-on-surface, var(--p-on));
+    box-shadow: none;
+  }
+
+  html.theme-md3 .ios-input::placeholder,
+  html.theme-md3 textarea.ios-input::placeholder {
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+    opacity: 1;
+  }
+
+  /* Crisp 2px MD3 focused outline via 1px border + 1px inset shadow: zero layout shift, zero iOS glow */
+  html.theme-md3 .ios-input:not(.ios-inline-search-input):not(.skip-secs-input):focus,
+  html.theme-md3 .ios-input:not(.ios-inline-search-input):not(.skip-secs-input):focus-visible,
+  html.theme-md3 .skip-secs-input.ios-input:focus,
+  html.theme-md3 .skip-secs-input.ios-input:focus-visible,
+  html.theme-md3 textarea.ios-input.ios-textarea:focus,
+  html.theme-md3 textarea.ios-input.ios-textarea:focus-visible,
+  html.theme-md3 .ios-field .ios-input:focus,
+  html.theme-md3 .ios-field .ios-input:focus-visible {
+    border-color: var(--md-sys-color-primary, var(--p-primary));
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-primary, var(--p-primary));
+  }
+
+  html.theme-md3 .ios-input[aria-invalid="true"],
+  html.theme-md3 textarea.ios-input.ios-textarea[aria-invalid="true"] {
+    border-color: var(--md-sys-color-error, var(--p-danger));
+    caret-color: var(--md-sys-color-error, var(--p-danger));
+  }
+
+  html.theme-md3 .ios-input[aria-invalid="true"]:focus,
+  html.theme-md3 .ios-input[aria-invalid="true"]:focus-visible,
+  html.theme-md3 textarea.ios-input.ios-textarea[aria-invalid="true"]:focus,
+  html.theme-md3 textarea.ios-input.ios-textarea[aria-invalid="true"]:focus-visible {
+    border-color: var(--md-sys-color-error, var(--p-danger));
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--md-sys-color-error, var(--p-danger));
+  }
+
+  /* MD3 56dp Pill Search Bar (Search page, InplaceSearch overlay, and LocalSearchInput) */
+  /* Include .ios-form.flex.ios-search-form:not(.ios-auth-form) (0,5,1) to outrank ios.css:1243 (0,4,1) */
+  html.theme-md3 .ios-form.ios-search-form,
+  html.theme-md3 .ios-form.flex.ios-search-form:not(.ios-auth-form) {
+    height: 56px;
+    min-height: 56px;
+    padding-left: 16px;
+    padding-right: 8px;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background: var(--md-sys-color-surface-container-high, var(--p-s3));
+    border: 0;
+    box-shadow: none;
+    color: var(--md-sys-color-on-surface, var(--p-on));
+  }
+
+  html.theme-md3 .ios-inplace-search .ios-form.ios-search-form,
+  html.theme-md3 .ios-inplace-search .ios-form.flex.ios-search-form:not(.ios-auth-form) {
+    height: 52px;
+    min-height: 52px;
+  }
+
+  html.theme-md3 .ios-form.flex:not(.ios-auth-form):not(.comment-composer-form):focus-within,
+  html.theme-md3 .ios-form.flex.ios-search-form:not(.ios-auth-form):focus-within,
+  html.theme-md3 .ios-form.ios-search-form:focus-within {
+    border: 0;
+    box-shadow: none;
+    outline: none;
+  }
+
+  html.theme-md3 .ios-form.flex:not(.ios-auth-form) > .ios-input,
+  html.theme-md3 .ios-form.flex:not(.ios-auth-form) > .ios-input:focus,
+  html.theme-md3 .ios-form.flex:not(.ios-auth-form) > .ios-input:focus-visible {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+    color: var(--md-sys-color-on-surface, var(--p-on));
+  }
+
+  html.theme-md3 .ios-form.flex:not(.ios-auth-form) > .ios-input::placeholder {
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+    opacity: 1;
+  }
+
+  html.theme-md3 .ios-search-form > svg,
+  html.theme-md3 .ios-search-form > .ios-search-clear {
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  html.theme-md3 .ios-search-form > .ios-search-clear {
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  html.theme-md3 .ios-search-shortcut.ios-icon-button {
+    width: 56px;
+    height: 56px;
+    background-color: var(--md-sys-color-surface-container-high, var(--p-s3));
+    border: 0;
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+    box-shadow: none;
+  }
+
+  html.theme-md3 .ios-inline-search {
+    min-height: 52px;
+    padding: 0 4px 0 16px;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full, 9999px);
+    background: var(--md-sys-color-surface-container-high, var(--p-s3));
+    box-shadow: none;
+    color: var(--md-sys-color-on-surface, var(--p-on));
+  }
+
+  html.theme-md3 .ios-inline-search:focus-within {
+    background: var(--md-sys-color-surface-container-high, var(--p-s3));
+    border: 0;
+    box-shadow: none;
+    outline: none;
+  }
+
+  html.theme-md3 .ios-inline-search-icon,
+  html.theme-md3 .ios-inline-search-clear.ios-icon-button {
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+  }
+
+  html.theme-md3 .ios-inline-search-clear.ios-icon-button {
+    background-color: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  html.theme-md3 .ios-inline-search-input.ios-input,
+  html.theme-md3 .ios-inline-search-input.ios-input:focus,
+  html.theme-md3 .ios-inline-search-input.ios-input:focus-visible {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    outline: none;
+    color: var(--md-sys-color-on-surface, var(--p-on));
+  }
+
+  html.theme-md3 .ios-inline-search-input.ios-input::placeholder {
+    color: var(--md-sys-color-on-surface-variant, var(--p-mut));
+    opacity: 1;
+  }
+
+  /* —— 7. Pointer Hover State Layers (Android tablets / mouse / trackpad) —— */
+  @media (hover: hover) and (pointer: fine) {
+    html.theme-md3 .ios-switch:not(:disabled):hover .ios-switch-thumb,
+    html.theme-md3 .ios-switch[data-state="on"]:not(:disabled):hover .ios-switch-thumb {
+      box-shadow: none;
+    }
+
+    html.theme-md3 .ios-switch:not(:disabled):hover .ios-switch-thumb::before,
+    html.theme-md3 .ios-switch[data-state="on"]:not(:disabled):hover .ios-switch-thumb::before {
+      opacity: var(--md-sys-state-hover-state-layer-opacity, 0.08);
+    }
+
+    html.theme-md3 .ios-switch:not(:disabled):hover:active .ios-switch-thumb::before,
+    html.theme-md3 .ios-switch[data-state="on"]:not(:disabled):hover:active .ios-switch-thumb::before {
+      opacity: var(--md-sys-state-pressed-state-layer-opacity, 0.10);
+    }
+
+    html.theme-md3 .ios-button-primary:not(:disabled):hover,
+    html.theme-md3 .ios-icon-button.ios-button-primary:not(:disabled):hover {
+      background-color: var(--md-sys-color-primary, var(--p-primary));
+      color: var(--md-sys-color-on-primary, var(--p-on-primary));
+      background-image: linear-gradient(var(--md3-state-on-primary-pressed, rgba(255, 255, 255, 0.08)), var(--md3-state-on-primary-pressed, rgba(255, 255, 255, 0.08)));
+      border-color: transparent;
+    }
+
+    html.theme-md3 .ios-button-secondary:not(:disabled):hover {
+      background-color: var(--md-sys-color-secondary-container, var(--p-sec));
+      color: var(--md-sys-color-on-secondary-container, var(--p-on-sec));
+      border-color: transparent;
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+    }
+
+    html.theme-md3.theme-light .ios-button-secondary:not(:disabled):hover {
+      border-color: var(--md-sys-color-outline-variant, var(--p-outline-variant, var(--ios-edge)));
+    }
+
+    html.theme-md3 .ios-dialog:not([data-confirm-dialog="true"]) .ios-button-secondary:not(:disabled):hover,
+    html.theme-md3 .hg-upd-prompt .ios-button-secondary:not(:disabled):hover {
+      background-color: transparent;
+      color: var(--md-sys-color-primary, var(--p-primary));
+      border-color: var(--md-sys-color-outline, var(--p-outline, var(--ios-edge)));
+      background-image: linear-gradient(var(--md3-state-primary-hover, var(--p-tint)), var(--md3-state-primary-hover, var(--p-tint)));
+    }
+
+    html.theme-md3 .ios-button-ghost[data-explicit-variant="ghost"]:not(.src-card-more):not(.ios-icon-button):not(:disabled):hover {
+      background-color: transparent;
+      color: var(--md-sys-color-primary, var(--p-primary));
+      background-image: linear-gradient(var(--md3-state-primary-hover, var(--p-tint)), var(--md3-state-primary-hover, var(--p-tint)));
+    }
+
+    html.theme-md3 .ios-button-danger:not(:disabled):hover {
+      background-color: var(--md-sys-color-error, var(--p-danger));
+      color: var(--md-sys-color-on-error, var(--p-on-danger));
+      border-color: transparent;
+      background-image: linear-gradient(var(--md3-state-on-error-hover, rgba(255, 255, 255, 0.08)), var(--md3-state-on-error-hover, rgba(255, 255, 255, 0.08)));
+    }
+
+    html.theme-md3 .ios-search-shortcut.ios-icon-button:not(.ios-button-primary):not(.ios-dialog-header-close):not(.ios-inline-search-clear):not(.ios-search-clear):not(:disabled):hover {
+      background-color: var(--md-sys-color-surface-container-high, var(--p-s3));
+      border-color: transparent;
+      color: var(--md-sys-color-on-surface, var(--p-on));
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+    }
+
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button:not(:disabled):hover {
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+      color: var(--md-sys-color-on-surface, var(--p-on));
+    }
+
+    html.theme-md3 .ios-filter-pill:not(:disabled):hover,
+    html.theme-md3 .ios-sort-pill:not(:disabled):hover,
+    html.theme-md3 .ios-source-pill.ios-button:not(:disabled):hover {
+      background-color: transparent;
+      border-color: var(--md-sys-color-outline-variant, var(--p-outline-variant, var(--ios-edge)));
+      color: var(--md-sys-color-on-surface, var(--p-on));
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+    }
+
+    html.theme-md3 .ios-filter-pill.is-active:not(:disabled):hover,
+    html.theme-md3 .ios-filter-pill[aria-pressed="true"]:not(:disabled):hover,
+    html.theme-md3 .ios-filter-pill[aria-selected="true"]:not(:disabled):hover,
+    html.theme-md3 .ios-filter-pill[data-selected="true"]:not(:disabled):hover,
+    html.theme-md3 .ios-sort-pill.is-active:not(:disabled):hover {
+      background-color: var(--md-sys-color-secondary-container, var(--p-sec));
+      border-color: transparent;
+      color: var(--md-sys-color-on-secondary-container, var(--p-on-sec));
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+    }
+
+    html.theme-md3 .ios-channel-tab-strip > .ios-filter-pill:not(.ios-sort-pill):not(:disabled):hover,
+    html.theme-md3 .ios-channel-tabs > .ios-filter-pill:not(.ios-sort-pill):not(:disabled):hover,
+    html.theme-md3 .ios-channel-tab:not(:disabled):hover {
+      background-color: transparent;
+      border-color: transparent;
+      color: var(--md-sys-color-on-surface, var(--p-on));
+      background-image: linear-gradient(var(--md3-state-hover, var(--p-hover)), var(--md3-state-hover, var(--p-hover)));
+    }
+
+    html.theme-md3 .ios-channel-tab-strip > .ios-filter-pill:not(.ios-sort-pill)[aria-pressed="true"]:not(:disabled):hover,
+    html.theme-md3 .ios-channel-tabs > .ios-filter-pill:not(.ios-sort-pill)[aria-pressed="true"]:not(:disabled):hover,
+    html.theme-md3 .ios-channel-tab[aria-pressed="true"]:not(:disabled):hover,
+    html.theme-md3 .ios-channel-tab[aria-selected="true"]:not(:disabled):hover,
+    html.theme-md3 .ios-channel-tab.is-active:not(:disabled):hover {
+      background-color: transparent;
+      border-color: transparent;
+      color: var(--md-sys-color-primary, var(--p-primary));
+      background-image: linear-gradient(var(--md3-state-primary-hover, var(--p-tint)), var(--md3-state-primary-hover, var(--p-tint)));
+    }
+  }
+
+  /* —— 8. Accessibility: Reduced Motion & Forced Colors —— */
+  @media (prefers-reduced-motion: reduce) {
+    html.theme-md3 .ios-switch:not(:disabled):active {
+      --md3-switch-scale: 0.6667;
+      --md3-switch-halo-scale: 1.5;
+    }
+
+    html.theme-md3 .ios-switch[data-state="on"]:not(:disabled):active {
+      --md3-switch-scale: 1;
+      --md3-switch-halo-scale: 1;
+    }
+
+    html.theme-md3 .ios-switch:not(:disabled):active .ios-switch-thumb,
+    html.theme-md3 .ios-switch[data-state="on"]:not(:disabled):active .ios-switch-thumb {
+      transform: translate3d(var(--md3-switch-x), 0, 0) scale(var(--md3-switch-scale)) !important;
+    }
+
+    html.theme-md3 .ios-switch-track,
+    html.theme-md3 .ios-switch-thumb,
+    html.theme-md3 .ios-switch-thumb::before,
+    html.theme-md3 .ios-button-primary,
+    html.theme-md3 .ios-button-secondary,
+    html.theme-md3 .ios-button-danger,
+    html.theme-md3 .ios-button-ghost[data-explicit-variant="ghost"],
+    html.theme-md3 .ios-auth-submit,
+    html.theme-md3 .ios-btn {
+      transition: none !important;
+    }
+
+    html.theme-md3 .ios-button-primary:not(:disabled):active,
+    html.theme-md3 .ios-button-secondary:not(:disabled):active,
+    html.theme-md3 .ios-button-danger:not(:disabled):active,
+    html.theme-md3 .ios-button-ghost[data-explicit-variant="ghost"]:not(.src-card-more):not(.ios-icon-button):not(:disabled):active,
+    html.theme-md3 .ios-auth-submit:not(:disabled):active,
+    html.theme-md3 .ios-btn:not(:disabled):active {
+      border-radius: var(--md-sys-shape-corner-full, 9999px);
+    }
+  }
+
+  @media (forced-colors: active) {
+    html.theme-md3 .ios-switch-track {
+      background: Canvas;
+      border-color: ButtonText;
+    }
+
+    html.theme-md3 .ios-switch-thumb {
+      background: ButtonText;
+      border: 1px solid ButtonText;
+      color: Canvas;
+    }
+
+    html.theme-md3 .ios-switch[data-state="on"] .ios-switch-track {
+      background: Highlight;
+      border-color: Highlight;
+    }
+
+    html.theme-md3 .ios-switch[data-state="on"] .ios-switch-thumb {
+      background: Canvas;
+      color: ButtonText;
+      border: 1px solid ButtonText;
+    }
+
+    html.theme-md3 .ios-switch-thumb::before {
+      display: none;
+    }
+
+    html.theme-md3 .ios-segmented {
+      border: 1px solid ButtonText;
+    }
+
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button + .ios-button {
+      border-left: 1px solid ButtonText;
+    }
+
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button[aria-pressed="true"],
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button[aria-selected="true"],
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button[data-selected="true"],
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button.is-active {
+      background: Highlight;
+      color: HighlightText !important;
+    }
+
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button[aria-pressed="true"]::before,
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button[aria-selected="true"]::before,
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button[data-selected="true"]::before,
+    html.theme-md3 .ios-segmented > .ios-segmented-items > .ios-button.is-active::before {
+      width: 5px;
+      height: 9px;
+      margin-top: -2px;
+      margin-right: 7px;
+      background: transparent;
+      -webkit-mask: none;
+      mask: none;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(45deg);
+    }
+
+    html.theme-md3 .ios-filter-pill,
+    html.theme-md3 .ios-sort-pill,
+    html.theme-md3 .ios-source-pill.ios-button {
+      border: 1px solid ButtonText;
+    }
+
+    html.theme-md3 .ios-filter-pill.is-active,
+    html.theme-md3 .ios-filter-pill[aria-pressed="true"],
+    html.theme-md3 .ios-filter-pill[aria-selected="true"],
+    html.theme-md3 .ios-filter-pill[data-selected="true"],
+    html.theme-md3 .ios-sort-pill.is-active {
+      background: Highlight;
+      color: HighlightText;
+      border-color: Highlight;
+    }
+
+    html.theme-md3 .ios-channel-tab-strip > .ios-filter-pill:not(.ios-sort-pill),
+    html.theme-md3 .ios-channel-tabs > .ios-filter-pill:not(.ios-sort-pill) {
+      border: 0;
+    }
+
+    html.theme-md3 .ios-channel-tab-strip > .ios-filter-pill:not(.ios-sort-pill)[aria-pressed="true"]::after,
+    html.theme-md3 .ios-channel-tab-strip > .ios-filter-pill:not(.ios-sort-pill)[aria-selected="true"]::after,
+    html.theme-md3 .ios-channel-tab-strip > .ios-filter-pill:not(.ios-sort-pill)[data-selected="true"]::after,
+    html.theme-md3 .ios-channel-tab-strip > .ios-filter-pill:not(.ios-sort-pill).is-active::after,
+    html.theme-md3 .ios-channel-tabs > .ios-filter-pill:not(.ios-sort-pill)[aria-pressed="true"]::after,
+    html.theme-md3 .ios-channel-tabs > .ios-filter-pill:not(.ios-sort-pill)[aria-selected="true"]::after,
+    html.theme-md3 .ios-channel-tabs > .ios-filter-pill:not(.ios-sort-pill)[data-selected="true"]::after,
+    html.theme-md3 .ios-channel-tabs > .ios-filter-pill:not(.ios-sort-pill).is-active::after {
+      background: Highlight;
+    }
+
+    html.theme-md3 .ios-input:not(.ios-inline-search-input):not(.skip-secs-input),
+    html.theme-md3 .skip-secs-input.ios-input,
+    html.theme-md3 textarea.ios-input.ios-textarea,
+    html.theme-md3 .ios-field .ios-input,
+    html.theme-md3 .ios-form.ios-search-form,
+    html.theme-md3 .ios-form.flex.ios-search-form:not(.ios-auth-form),
+    html.theme-md3 .ios-inline-search {
+      border: 1px solid ButtonText;
+    }
+
+    html.theme-md3 .ios-input:not(.ios-inline-search-input):not(.skip-secs-input):focus,
+    html.theme-md3 .ios-input:not(.ios-inline-search-input):not(.skip-secs-input):focus-visible,
+    html.theme-md3 .skip-secs-input.ios-input:focus,
+    html.theme-md3 .skip-secs-input.ios-input:focus-visible,
+    html.theme-md3 textarea.ios-input.ios-textarea:focus,
+    html.theme-md3 textarea.ios-input.ios-textarea:focus-visible,
+    html.theme-md3 .ios-field .ios-input:focus,
+    html.theme-md3 .ios-field .ios-input:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+      box-shadow: none;
+    }
+
+    html.theme-md3 .ios-button-primary,
+    html.theme-md3 .ios-icon-button.ios-button-primary {
+      background: Highlight;
+      color: HighlightText;
+      border: 1px solid Highlight;
+    }
+
+    html.theme-md3 .ios-button-secondary,
+    html.theme-md3 .ios-button-danger {
+      background: ButtonFace;
+      color: ButtonText;
+      border: 1px solid ButtonText;
+    }
+
+    html.theme-md3 .ios-button-primary:disabled,
+    html.theme-md3 .ios-button-secondary:disabled,
+    html.theme-md3 .ios-button-danger:disabled,
+    html.theme-md3 .ios-auth-submit:disabled {
+      background: ButtonFace;
+      color: GrayText;
+      border: 1px solid GrayText;
+      opacity: 1;
+    }
+  }
+}
+
+@layer utilities {
+  /* Official MD3 disabled state tokens (12% on-surface container + 38% on-surface content).
+     Placed in @layer utilities so it cleanly outranks Tailwind disabled:opacity-50 without double-fading. */
+  html.theme-md3 .ios-button-primary:disabled:not([aria-busy="true"]),
+  html.theme-md3 .ios-icon-button.ios-button-primary:disabled:not([aria-busy="true"]),
+  html.theme-md3 .ios-button-secondary:disabled:not([aria-busy="true"]),
+  html.theme-md3 .ios-button-danger:disabled:not([aria-busy="true"]),
+  html.theme-md3 .ios-auth-submit:disabled:not([aria-busy="true"]),
+  html.theme-md3 .hg-agreement-actions button.hg-agreement-accept:disabled {
+    background-color: var(--md3-state-disabled-container, rgba(128, 128, 128, 0.12));
+    background-image: none;
+    color: var(--md3-state-disabled-content, rgba(128, 128, 128, 0.38));
+    border-color: transparent;
+    box-shadow: none;
+    opacity: 1;
+  }
+
+  html.theme-md3 .ios-dialog:not([data-confirm-dialog="true"]) .ios-button-secondary:disabled:not([aria-busy="true"]),
+  html.theme-md3 .hg-upd-prompt .ios-button-secondary:disabled:not([aria-busy="true"]) {
+    background-color: transparent;
+    border-color: var(--md3-state-disabled-container, rgba(128, 128, 128, 0.12));
+    color: var(--md3-state-disabled-content, rgba(128, 128, 128, 0.38));
+    opacity: 1;
+  }
+
+  html.theme-md3 .ios-button-ghost[data-explicit-variant="ghost"]:not(.src-card-more):not(.ios-icon-button):disabled:not([aria-busy="true"]),
+  html.theme-md3 .ios-dialog[data-confirm-dialog="true"] .ios-confirm-actions > .ios-button:disabled:not([aria-busy="true"]),
+  html.theme-md3 .ios-confirm-actions[data-confirm-dialog="true"] > .ios-button:disabled:not([aria-busy="true"]) {
+    background-color: transparent;
+    background-image: none;
+    border-color: transparent;
+    color: var(--md3-state-disabled-content, rgba(128, 128, 128, 0.38));
+    opacity: 1;
+  }
+
+  html.theme-md3 .ios-button-primary:disabled[aria-busy="true"],
+  html.theme-md3 .ios-button-secondary:disabled[aria-busy="true"],
+  html.theme-md3 .ios-button-danger:disabled[aria-busy="true"],
+  html.theme-md3 .ios-auth-submit:disabled[aria-busy="true"] {
+    opacity: 0.72;
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "HGhubX TV",
+  "version": "3.8.1",
+  "identifier": "com.hghubx.tv",
+  "build": {
+    "beforeDevCommand": "node scripts/build-android-tv.mjs --dev",
+    "beforeBuildCommand": "node scripts/build-android-tv.mjs"
+  },
+  "bundle": {
+    "android": {
+      "versionCode": 3008001
+    }
+  }
+}

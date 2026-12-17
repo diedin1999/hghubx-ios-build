@@ -1,0 +1,67 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "HGhubX",
+        "width": 1200,
+        "height": 780,
+        "minWidth": 900,
+        "minHeight": 620,
+        "backgroundColor": "#071218",
+        "resizable": true,
+        "center": true,
+        "decorations": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": { "x": 14, "y": 24 }
+      }
+    ]
+  },
+  "bundle": {
+    "targets": ["app", "dmg"],
+    "fileAssociations": [
+      {
+        "ext": ["json"],
+        "name": "HGhubX JSON Source",
+        "contentTypes": ["public.json"],
+        "mimeType": "application/json",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["hgsrc"],
+        "name": "HGhubX Source",
+        "description": "HGhubX Source",
+        "mimeType": "application/json",
+        "role": "Viewer",
+        "rank": "Owner",
+        "exportedType": {
+          "identifier": "com.hghubx.source",
+          "conformsTo": ["public.json", "public.plain-text"]
+        }
+      }
+    ],
+    "macOS": {
+      "signingIdentity": "-",
+      "infoPlist": "Info.macos.plist",
+      "dmg": {
+        "background": "icons/dmg-background.png",
+        "windowSize": {
+          "width": 660,
+          "height": 428
+        },
+        "appPosition": {
+          "x": 176,
+          "y": 200
+        },
+        "applicationFolderPosition": {
+          "x": 484,
+          "y": 200
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "security": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: hg: http://hg.localhost https://hg.localhost http://127.0.0.1:17650; media-src 'self' blob: hg: http://hg.localhost https://hg.localhost http://127.0.0.1:17650; connect-src ipc: http://ipc.localhost https://ipc.localhost hg: http://hg.localhost https://hg.localhost http://127.0.0.1:17650; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'",
+      "devCsp": "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: hg: http://hg.localhost https://hg.localhost http://127.0.0.1:17650; media-src 'self' blob: hg: http://hg.localhost https://hg.localhost http://127.0.0.1:17650; connect-src 'self' ws: wss: ipc: http://ipc.localhost https://ipc.localhost hg: http://hg.localhost https://hg.localhost http://127.0.0.1:17650; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"
+    }
+  },
+  "bundle": {
+    "targets": ["deb", "rpm"],
+    "fileAssociations": [
+      {
+        "ext": ["json", "hgsrc"],
+        "name": "HGhubX Source",
+        "mimeType": "application/json",
+        "role": "Viewer"
+      }
+    ],
+    "linux": {
+      "deb": {
+        "desktopTemplate": "linux/hghubx.desktop",
+        "depends": [
+          "gstreamer1.0-plugins-base",
+          "gstreamer1.0-plugins-good",
+          "gstreamer1.0-plugins-bad",
+          "gstreamer1.0-plugins-ugly",
+          "gstreamer1.0-libav"
+        ],
+        "recommends": [
+          "mesa-va-drivers",
+          "intel-media-va-driver | intel-media-va-driver-non-free"
+        ]
+      },
+      "rpm": {
+        "desktopTemplate": "linux/hghubx.desktop",
+        "depends": [
+          "webkit2gtk4.1",
+          "gtk3",
+          "gstreamer1-plugins-base",
+          "gstreamer1-plugins-good",
+          "gstreamer1-plugins-bad-free"
+        ],
+        "recommends": [
+          "gstreamer1-plugins-ugly-free",
+          "gstreamer1-libav",
+          "mesa-va-drivers",
+          "intel-media-driver"
+        ]
+      }
+    }
+  }
+}
