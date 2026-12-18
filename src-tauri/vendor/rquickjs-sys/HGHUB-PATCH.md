@@ -1,6 +1,6 @@
 # QuickJS Promise continuation context patch
 
-Vendored from `rquickjs-sys 0.12.2` (QuickJS sources and their original licenses retained).
+Vendored from `rquickjs-sys 0.14.0` (QuickJS sources and their original licenses retained).
 
 Upstream emits Promise Before/After hooks for thenable adoption but does not emit
 them for ordinary reaction jobs, including `await`. HPP requires those hooks to

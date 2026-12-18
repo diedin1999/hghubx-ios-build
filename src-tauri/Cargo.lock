@@ -802,15 +802,6 @@ dependencies = [
 
 [[package]]
 name = "convert_case"
-version = "0.11.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "affbf0190ed2caf063e3def54ff444b449371d55c58e513a95ab98eca50adb49"
-dependencies = [
- "unicode-segmentation",
-]
-
-[[package]]
-name = "convert_case"
 version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1af709f1f33454bf52eadfc8c78b3b9ef9cb26fb54d16dc9cd9a7299f899fd1b"
@@ -2052,7 +2043,7 @@ dependencies = [
  "rand 0.8.8",
  "regex",
  "reqwest 0.12.28",
- "rquickjs 0.12.2",
+ "rquickjs",
  "rsa",
  "serde",
  "serde_json",
@@ -2090,7 +2081,7 @@ dependencies = [
  "regex",
  "reqwest 0.13.5",
  "ring",
- "rquickjs 0.14.0",
+ "rquickjs",
  "rustls",
  "serde",
  "serde_json",
@@ -4007,33 +3998,12 @@ dependencies = [
 
 [[package]]
 name = "rquickjs"
-version = "0.12.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4e04e4eedfb060b503b5f0a2644abb890b0b3620d3fb674f9455f230014964e4"
-dependencies = [
- "rquickjs-core 0.12.2",
- "rquickjs-macro 0.12.2",
-]
-
-[[package]]
-name = "rquickjs"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a0a22bf72f515cc4189dd7c63d016f6de92a11eee98ddf7dd64794198f6eb34e"
 dependencies = [
- "rquickjs-core 0.14.0",
- "rquickjs-macro 0.14.0",
-]
-
-[[package]]
-name = "rquickjs-core"
-version = "0.12.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "16e4f499ac5b943d97ee6dbc44f23c2c10426f420f7d2f1793d6318911b6608c"
-dependencies = [
- "hashbrown 0.17.1",
- "relative-path",
- "rquickjs-sys 0.12.2",
+ "rquickjs-core",
+ "rquickjs-macro",
 ]
 
 [[package]]
@@ -4044,24 +4014,7 @@ checksum = "6657979a24d543e5fc66f32cef2f47ca82ce8eb55cec5f7d59a12b7b570bbf24"
 dependencies = [
  "hashbrown 0.17.1",
  "relative-path",
- "rquickjs-sys 0.14.0",
-]
-
-[[package]]
-name = "rquickjs-macro"
-version = "0.12.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3cbcc8219b70ee2faa08d5339f47f15741cba2ce0cb9640e8495f2ab51293f50"
-dependencies = [
- "convert_case 0.11.0",
- "fnv",
- "ident_case",
- "indexmap 2.14.2",
- "proc-macro-crate 3.5.0",
- "proc-macro2",
- "quote",
- "rquickjs-core 0.12.2",
- "syn 2.0.119",
+ "rquickjs-sys",
 ]
 
 [[package]]
@@ -4070,28 +4023,18 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0a2ea9adb03b669c933482ff740b683cd36be7cef23891657a8ccb850401d286"
 dependencies = [
- "convert_case 0.12.0",
+ "convert_case",
  "indexmap 2.14.2",
  "proc-macro-crate 3.5.0",
  "proc-macro2",
  "quote",
- "rquickjs-core 0.14.0",
+ "rquickjs-core",
  "syn 3.0.9",
 ]
 
 [[package]]
 name = "rquickjs-sys"
-version = "0.12.2"
-dependencies = [
- "bindgen",
- "cc",
-]
-
-[[package]]
-name = "rquickjs-sys"
 version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cee271d0eeba64f0915b846cb7ae02e16faf3dfdffdca91731101d9d30fe3423"
 dependencies = [
  "bindgen",
  "cc",

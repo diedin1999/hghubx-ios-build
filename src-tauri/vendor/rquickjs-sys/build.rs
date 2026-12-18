@@ -92,9 +92,6 @@ fn get_wasi_sdk_path() -> PathBuf {
 }
 
 fn main() {
-    println!("cargo:rerun-if-changed=quickjs");
-    println!("cargo:rerun-if-changed=src");
-    println!("cargo:rerun-if-changed=quickjs.bind.h");
     #[cfg(feature = "logging")]
     pretty_env_logger::init();
 
@@ -186,70 +183,6 @@ fn main() {
 
     let mut bindgen_cflags = vec![];
 
-    if matches!(target_os.as_str(), "android" | "ios") {
-        // Match the C compilation target, including the mobile deployment
-        // version and Apple SDK path. Rust's unversioned Android triple is
-        // rejected by recent NDK headers when used directly by bindgen.
-        let compiler = builder.get_compiler();
-        bindgen_cflags.extend(
-            compiler
-                .args()
-                .iter()
-                .map(|arg| arg.to_string_lossy().into_owned()),
-        );
-        if target_os == "android" {
-            // On Unix, NDK wrappers encode the target/API in their filename;
-            // on Windows cc already provides the equivalent --target argument.
-            if let Some(target) = compiler
-                .path()
-                .file_stem()
-                .and_then(|name| name.to_str())
-                .and_then(|name| name.strip_suffix("-clang"))
-                .filter(|target| target.contains("android"))
-            {
-                bindgen_cflags.push(format!("--target={target}"));
-            }
-        }
-    }
-
-    if target_os == "android" {
-        println!("cargo:rerun-if-env-changed=NDK_HOME");
-        println!("cargo:rerun-if-env-changed=ANDROID_NDK_HOME");
-        let ndk = env::var_os("NDK_HOME")
-            .or_else(|| env::var_os("ANDROID_NDK_HOME"))
-            .expect("Android bindings require NDK_HOME or ANDROID_NDK_HOME");
-        let host_tag = match env::consts::OS {
-            "windows" => "windows-x86_64",
-            "macos" => "darwin-x86_64",
-            "linux" => "linux-x86_64",
-            other => panic!("Unsupported Android build host: {other}"),
-        };
-        let toolchain = PathBuf::from(ndk)
-            .join("toolchains/llvm/prebuilt")
-            .join(host_tag);
-        let sysroot = toolchain.join("sysroot");
-        bindgen_cflags.push(format!("--sysroot={}", sysroot.display()));
-        // libclang may be installed separately from the NDK compiler. Use the
-        // NDK's builtin headers too, so stdbool.h / stddef.h resolve correctly.
-        let clang = toolchain
-            .join("bin")
-            .join(if cfg!(windows) { "clang.exe" } else { "clang" });
-        let resource_dir = process::Command::new(clang)
-            .arg("-print-resource-dir")
-            .output()
-            .expect("Unable to query NDK clang resource directory");
-        assert!(
-            resource_dir.status.success(),
-            "NDK clang resource query failed"
-        );
-        bindgen_cflags.push(format!(
-            "-resource-dir={}",
-            String::from_utf8(resource_dir.stdout)
-                .expect("NDK clang resource path must be UTF-8")
-                .trim()
-        ));
-    }
-
     if target_os == "windows" {
         if target_env == "msvc" {
             env::set_var(
@@ -261,12 +194,29 @@ fn main() {
         }
     }
 
-    if target_os == "wasi" {
+    // wasm32-unknown-unknown takes the same emscripten-flavoured config as
+    // wasi, but ships no libc: headers and the prebuilt libc.a come from
+    // vendor/wasi-libc (see scripts/vendor-wasm-libc.sh), and the OS tail
+    // (clock, stdio, abort) is supplied by wasm-shim/shim.c.
+    let target_arch = env::var("CARGO_CFG_TARGET_ARCH").unwrap();
+    let is_wasm_unknown = target_arch == "wasm32" && target_os == "unknown";
+
+    if target_os == "wasi" || is_wasm_unknown {
         // pretend we're emscripten - there are already ifdefs that match
         // also, wasi doesn't ahve FE_DOWNWARD or FE_UPWARD
         defines.push(("EMSCRIPTEN".into(), Some("1")));
         defines.push(("FE_DOWNWARD".into(), Some("0")));
         defines.push(("FE_UPWARD".into(), Some("0")));
+    }
+
+    if is_wasm_unknown {
+        println!("cargo:rerun-if-changed=vendor/wasi-libc/include");
+        let vendor_include = Path::new("vendor/wasi-libc/include")
+            .canonicalize()
+            .expect("vendor/wasi-libc/include is missing; run scripts/vendor-wasm-libc.sh");
+        let flag = format!("-isystem{}", vendor_include.display());
+        builder.flag(&flag);
+        bindgen_cflags.push(flag);
     }
 
     for file in source_files.iter().chain(header_files.iter()) {
@@ -309,7 +259,27 @@ fn main() {
         builder.file(out_dir.join(src));
     }
 
+    if is_wasm_unknown {
+        // The shim goes into libquickjs.a rather than its own archive: lld
+        // resolves an archive to a fixpoint, so every definition here is
+        // picked up before libc.a is reached and the matching libc.a member
+        // (and whatever WASI import it would have needed) is never
+        // extracted.
+        println!("cargo:rerun-if-changed=wasm-shim/shim.c");
+        builder.file("wasm-shim/shim.c");
+    }
+
     builder.compile("libquickjs.a");
+
+    // Emitted after `compile` so `-lquickjs` precedes `-lc` on the link line.
+    if is_wasm_unknown {
+        println!("cargo:rerun-if-changed=vendor/wasi-libc/lib/libc.a");
+        let vendor_lib = Path::new("vendor/wasi-libc/lib")
+            .canonicalize()
+            .expect("vendor/wasi-libc/lib is missing; run scripts/vendor-wasm-libc.sh");
+        println!("cargo:rustc-link-search=native={}", vendor_lib.display());
+        println!("cargo:rustc-link-lib=static=c");
+    }
 }
 
 fn feature_to_cargo(name: impl AsRef<str>) -> String {

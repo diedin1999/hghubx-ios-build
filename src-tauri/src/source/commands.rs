@@ -292,7 +292,8 @@ async fn resolve_hpp_manifest_packages(
     let Some(origin) = origin else {
         return Err("这份 HPP 插件清单使用相对插件地址，请粘贴清单的 http(s) 链接而不是清单内容".into());
     };
-    let values = crate::hpp_bridge::manifest_packages(origin, raw).await?;
+    let mut values = crate::hpp_bridge::manifest_packages(origin, raw).await?;
+    crate::hpp_bridge::enrich_manifest_channels(&mut values).await;
     let mut pkgs = Vec::with_capacity(values.len());
     for value in values {
         let pkg = serde_json::from_value::<SourcePackage>(value)

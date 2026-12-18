@@ -602,7 +602,7 @@ pub async fn manifest_packages(manifest_url: &str, raw: &str) -> Result<Vec<Valu
                 "capabilities": {
                     "home": true,
                     "search": true,
-                    "catalog": { "categories": true, "tags": false, "rankings": false, "authors": false },
+                    "catalog": { "categories": true, "topics": false, "tags": false, "rankings": false, "authors": false },
                     "detail": { "episodes": true, "related": false, "comments": false },
                     "playback": { "hls": true, "mp4": true, "subtitles": false, "qualities": false },
                     "posts": false,
@@ -620,6 +620,172 @@ pub async fn manifest_packages(manifest_url: &str, raw: &str) -> Result<Vec<Valu
         return Err("HPP 清单里没有可用插件".into());
     }
     Ok(out)
+}
+
+fn clip_text(s: &str, max: usize) -> String {
+    let cleaned: String = s.chars().filter(|c| *c != '<' && *c != '>').collect();
+    let trimmed = cleaned.trim();
+    if trimmed.chars().count() <= max {
+        trimmed.to_string()
+    } else {
+        trimmed
+            .chars()
+            .take(max)
+            .collect::<String>()
+            .trim_end()
+            .to_string()
+    }
+}
+
+/// 把 HPP `catalog.getCategories()` 的返回（`[{id,label,children?}]`）转成 HGhubX
+/// manifest 的 `catalog.channels`：分组 → 频道，children → 频道内二级分类（sorts）。
+fn channels_from_categories(cats: &Value) -> Vec<Value> {
+    let list = match cats.as_array() {
+        Some(a) if !a.is_empty() => a.clone(),
+        _ => cats
+            .get("items")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default(),
+    };
+    let mut out = Vec::new();
+    let mut seen_ch = HashSet::new();
+    for g in list {
+        if out.len() >= 24 {
+            break;
+        }
+        let raw_id = g.get("id").and_then(Value::as_str).unwrap_or("").trim();
+        if raw_id.is_empty()
+            || raw_id.chars().count() > 64
+            || raw_id == "__feed__"
+            || !seen_ch.insert(raw_id.to_string())
+        {
+            continue;
+        }
+        let raw_label = g
+            .get("label")
+            .and_then(Value::as_str)
+            .or_else(|| g.get("name").and_then(Value::as_str))
+            .unwrap_or("");
+        let label = {
+            let l = clip_text(raw_label, 64);
+            if l.is_empty() {
+                clip_text(raw_id, 64)
+            } else {
+                l
+            }
+        };
+        if label.is_empty() {
+            continue;
+        }
+        let mut sorts = Vec::new();
+        let mut seen_sort = HashSet::new();
+        if let Some(children) = g.get("children").and_then(Value::as_array) {
+            for c in children {
+                if sorts.len() >= 16 {
+                    break;
+                }
+                let cid = c.get("id").and_then(Value::as_str).unwrap_or("").trim();
+                if cid.is_empty()
+                    || cid.chars().count() > 32 // CatalogSort key 最长 32 字符
+                    || cid == raw_id
+                    || !seen_sort.insert(cid.to_string())
+                {
+                    continue;
+                }
+                let clabel = c
+                    .get("label")
+                    .and_then(Value::as_str)
+                    .or_else(|| c.get("name").and_then(Value::as_str))
+                    .unwrap_or("");
+                let name = {
+                    let l = clip_text(clabel, 32);
+                    if l.is_empty() {
+                        clip_text(cid, 32)
+                    } else {
+                        l
+                    }
+                };
+                if name.is_empty() {
+                    continue;
+                }
+                sorts.push(json!({ "key": cid, "name": name }));
+            }
+        }
+        let mut ch = json!({ "id": raw_id, "label": label });
+        if !sorts.is_empty() {
+            ch["sorts"] = json!(sorts);
+        }
+        out.push(ch);
+    }
+    out
+}
+
+/// 导入 HPP 清单时，用一个临时 HPP 运行时试跑各插件的 `catalog.getCategories()`，
+/// 把分组/二级分类写进源包 manifest 的 `catalog.channels`，让「分类」页直接显示频道。
+/// 有总时间预算，失败的插件保持空频道（仍可通过运行时「全部分类」入口使用）。
+pub async fn enrich_manifest_channels(packages: &mut [Value]) {
+    use std::time::Duration;
+    let Ok(b) = bridge() else { return };
+    let root = b.root.join("probe");
+    let _ = std::fs::remove_dir_all(&root);
+    let probe_root = root.clone();
+    let mgr = match tokio::task::spawn_blocking(move || PluginManager::open(probe_root)).await {
+        Ok(Ok(m)) => Arc::new(m),
+        _ => return,
+    };
+    let mut tasks: tokio::task::JoinSet<(usize, Option<Vec<Value>>)> = tokio::task::JoinSet::new();
+    for (idx, pkg) in packages.iter().enumerate() {
+        let Some(code) = pkg.get("code").and_then(Value::as_str).filter(|c| !c.is_empty()) else {
+            continue;
+        };
+        let mgr = Arc::clone(&mgr);
+        let code = code.to_string();
+        tasks.spawn(async move {
+            let channels = tokio::time::timeout(Duration::from_secs(4), async move {
+                let info = mgr.import_code(code, None, true).await.ok()?;
+                if !info.methods.iter().any(|m| m == "catalog.getCategories") {
+                    return None;
+                }
+                let cats = mgr
+                    .call(
+                        &info.meta.id,
+                        "catalog.getCategories",
+                        json!({}),
+                        format!("manifest-channels-{}", info.meta.id),
+                    )
+                    .await
+                    .ok()?;
+                let ch = channels_from_categories(&cats);
+                if ch.is_empty() {
+                    None
+                } else {
+                    Some(ch)
+                }
+            })
+            .await
+            .ok()
+            .flatten();
+            (idx, channels)
+        });
+    }
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(8);
+    while !tasks.is_empty() {
+        match tokio::time::timeout_at(deadline, tasks.join_next()).await {
+            Ok(Some(Ok((idx, Some(channels))))) => {
+                packages[idx]["manifest"]["catalog"]["channels"] = json!(channels);
+            }
+            Ok(Some(Ok(_))) | Ok(Some(Err(_))) => {}
+            Ok(None) => break,
+            Err(_) => {
+                tasks.abort_all();
+                while tasks.join_next().await.is_some() {}
+                break;
+            }
+        }
+    }
+    drop(mgr);
+    let _ = std::fs::remove_dir_all(&root);
 }
 
 impl Bridge {
@@ -1334,16 +1500,11 @@ impl Bridge {
                     .map(str::trim)
                     .filter(|s| !s.is_empty())
                     .map(str::to_string);
-                let key = format!(
-                    "cat:{}:{}:{}",
-                    entry.hpp_id,
-                    cate,
-                    sort.as_deref().unwrap_or("")
-                );
-                let mut base = json!({ "categoryId": cate });
-                if let Some(s) = &sort {
-                    base["sort"] = json!(s);
-                }
+                // HPP 的 catalog.list 只认 categoryId：频道里选中的二级分类（sorts 的 key）就是
+                // 插件 getCategories 返回的叶子分类 id，直接作为 categoryId 传给插件。
+                let cate_id = sort.clone().unwrap_or_else(|| cate.clone());
+                let key = format!("cat:{}:{}", entry.hpp_id, cate_id);
+                let base = json!({ "categoryId": cate_id });
                 let (items, has_next, p) = self
                     .paged_call(&key, &entry.hpp_id, "catalog.list", &base, page, size)
                     .await?;
@@ -1448,7 +1609,7 @@ export default hg => ({
                 "capabilities": {
                     "home": true,
                     "search": true,
-                    "catalog": { "categories": true, "tags": false, "rankings": false, "authors": false },
+                    "catalog": { "categories": true, "topics": false, "tags": false, "rankings": false, "authors": false },
                     "detail": { "episodes": true, "related": false, "comments": false },
                     "playback": { "hls": true, "mp4": true, "subtitles": false, "qualities": false },
                     "posts": false, "account": false, "lines": false
@@ -1558,6 +1719,153 @@ export default hg => ({
             .await
             .expect("detail after restart");
         assert_eq!(detail_again["episodes"].as_array().unwrap().len(), 2);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    #[ignore]
+    async fn real_hpp_probe() {
+        let path = std::env::var("HPP_PROBE_FILE").expect("HPP_PROBE_FILE");
+        let code = std::fs::read_to_string(&path).expect("read plugin");
+        let dir = std::env::temp_dir().join(format!("hpp-probe-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::create_dir_all(&dir);
+        bind(&dir);
+        let mut value = json!({
+            "schemaVersion": 1,
+            "manifest": {
+                "schemaVersion": 1,
+                "id": "hpp.probe",
+                "name": "Probe · HPP",
+                "version": "1.0.0",
+                "apiVersion": "1",
+                "description": "probe",
+                "author": "probe",
+                "runtime": { "kind": "hpp", "entry": "inline" },
+                "network": { "origins": [], "mediaOrigins": [], "publishOrigins": [] },
+                "capabilities": {
+                    "home": true, "search": true,
+                    "catalog": { "categories": true, "topics": false, "tags": false, "rankings": false, "authors": false },
+                    "detail": { "episodes": true, "related": false, "comments": false },
+                    "playback": { "hls": true, "mp4": true, "subtitles": false, "qualities": false },
+                    "posts": false, "account": false, "lines": false
+                },
+                "media": { "coverAspect": "portrait" },
+                "catalog": { "channels": [] }
+            },
+            "code": code,
+            "updateUrls": []
+        });
+        value["manifest"]["id"] = json!("hpp.probe");
+        let pkg: Arc<SourcePackage> = Arc::new(serde_json::from_value(value).expect("pkg"));
+        crate::source::manifest::validate_package(&pkg).expect("validate");
+        let init = invoke(pkg.clone(), "init", json!({}), Some(20)).await;
+        eprintln!("INIT => {:?}", init.as_ref().map(|v| v.to_string().chars().take(300).collect::<String>()));
+        let cats = invoke(pkg.clone(), "categories", json!({}), Some(20)).await;
+        eprintln!("CATEGORIES => {:?}", cats);
+        for cate in ["sort", "genre", "s:最新上市", "g:裏番"] {
+            let r = invoke(pkg.clone(), "category", json!({ "cate": cate, "page": 1, "size": 12, "sort": null, "jsonOnly": false }), Some(25)).await;
+            match &r {
+                Ok(v) => eprintln!("CATEGORY {} => ok items={} first={} pagination={}", cate, v["items"].as_array().map(|a| a.len()).unwrap_or(0), v["items"].get(0).map(|x| x["title"].clone()).unwrap_or(Value::Null), v["pagination"]),
+                Err(e) => eprintln!("CATEGORY {} => ERR {}", cate, e),
+            }
+        }
+        let home = invoke(pkg.clone(), "home", json!({ "page": 1, "size": 20 }), Some(25)).await;
+        match &home {
+            Ok(v) => eprintln!("HOME => ok items={}", v["items"].as_array().map(|a| a.len()).unwrap_or(0)),
+            Err(e) => eprintln!("HOME => ERR {}", e),
+        }
+        let search = invoke(pkg.clone(), "search", json!({ "q": "", "page": 1, "size": 20, "kind": "video" }), Some(25)).await;
+        eprintln!("SEARCH empty => {:?}", search.as_ref().map(|v| v.to_string().chars().take(200).collect::<String>()));
+        let cat = invoke(pkg.clone(), "category", json!({ "cate": "sort", "page": 1, "size": 12, "sort": null, "jsonOnly": false }), Some(25)).await;
+        if let Ok(v) = &cat {
+            if let Some(first) = v["items"].get(0) {
+                let id = first["id"].as_i64().unwrap_or(0);
+                eprintln!("first item: {:?}", first);
+                let detail = invoke(pkg.clone(), "detail", json!({ "id": id }), Some(25)).await;
+                match &detail {
+                    Ok(d) => eprintln!("DETAIL => ok title={} episodes={} err=None", d["title"], d["episodes"].as_array().map(|a| a.len()).unwrap_or(0)),
+                    Err(e) => eprintln!("DETAIL => ERR {}", e),
+                }
+                if detail.is_ok() {
+                    let pb = invoke(pkg.clone(), "playback", json!({ "id": id, "ep": 1 }), Some(28)).await;
+                    match &pb {
+                        Ok(p) => eprintln!("PLAYBACK => ok url={} headers={}", p["video_url"], p["headers"]),
+                        Err(e) => eprintln!("PLAYBACK => ERR {}", e),
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn channels_from_categories_maps_groups_and_children() {
+        let cats = json!([
+            { "id": "sort", "label": "排序", "children": [ { "id": "s:最新上市", "label": "最新上市" }, { "id": "s:最新上傳", "label": "最新上传" } ] },
+            { "id": "10", "label": "<科幻>" },
+            { "id": "", "label": "坏条目" }
+        ]);
+        let ch = channels_from_categories(&cats);
+        assert_eq!(ch.len(), 2);
+        assert_eq!(ch[0]["id"], "sort");
+        assert_eq!(ch[0]["sorts"][0]["key"], "s:最新上市");
+        assert_eq!(ch[0]["sorts"][0]["name"], "最新上市");
+        assert_eq!(ch[1]["label"], "科幻");
+        assert!(ch[1].get("sorts").is_none());
+    }
+
+    #[tokio::test]
+    #[ignore]
+    async fn real_enrich_probe() {
+        let dir = std::env::temp_dir().join(format!("hpp-enrich-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::create_dir_all(&dir);
+        bind(&dir);
+        let base = "/home/user/.doubao/agent_mode/workspace/hgx/hpp_ref";
+        let files = ["hanime16.source.js", "av321.source.js", "dbku.source.js", "bfzy.source.js", "tangxin.vlog.js"];
+        let mut values: Vec<Value> = Vec::new();
+        for f in files {
+            let Ok(code) = std::fs::read_to_string(format!("{base}/{f}")) else { continue };
+            values.push(json!({
+                "schemaVersion": 1,
+                "manifest": {
+                    "schemaVersion": 1, "id": format!("hpp.{f}"), "name": format!("{f} · HPP"), "version": "1.0.0", "apiVersion": "1",
+                    "description": "probe", "author": "probe",
+                    "runtime": { "kind": "hpp", "entry": "inline" },
+                    "network": { "origins": [], "mediaOrigins": [], "publishOrigins": [] },
+                    "capabilities": { "home": true, "search": true,
+                        "catalog": { "categories": true, "topics": false, "tags": false, "rankings": false, "authors": false },
+                        "detail": { "episodes": true, "related": false, "comments": false },
+                        "playback": { "hls": true, "mp4": true, "subtitles": false, "qualities": false },
+                        "posts": false, "account": false, "lines": false },
+                    "media": { "coverAspect": "portrait" },
+                    "catalog": { "channels": [] }
+                },
+                "code": code,
+                "updateUrls": []
+            }));
+        }
+        let t0 = std::time::Instant::now();
+        enrich_manifest_channels(&mut values).await;
+        eprintln!("ENRICH elapsed={:?}", t0.elapsed());
+        for v in &values {
+            eprintln!("CHANNELS {} => {}", v["manifest"]["id"], v["manifest"]["catalog"]["channels"]);
+        }
+        // 校验并能序列化成 SourcePackage
+        for v in values.clone() {
+            let pkg: SourcePackage = serde_json::from_value(v).expect("pkg");
+            crate::source::manifest::validate_package(&pkg).expect("validate channels");
+        }
+        // 用带二级分类的 hanime16 走 category(cate, sort)
+        if let Some(han) = values.iter().find(|v| v["manifest"]["id"].as_str().unwrap_or("").contains("hanime16")) {
+            let pkg: Arc<SourcePackage> = Arc::new(serde_json::from_value(han.clone()).expect("pkg"));
+            let c = invoke(pkg.clone(), "category", json!({ "cate": "genre", "sort": "g:裏番", "page": 1, "size": 12, "jsonOnly": false }), Some(25)).await;
+            match &c {
+                Ok(v) => eprintln!("SORTED CATEGORY => items={} first={}", v["items"].as_array().map(|a| a.len()).unwrap_or(0), v["items"].get(0).map(|x| x["title"].clone()).unwrap_or(Value::Null)),
+                Err(e) => eprintln!("SORTED CATEGORY => ERR {}", e),
+            }
+        }
+        drop(values);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

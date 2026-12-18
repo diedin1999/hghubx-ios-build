@@ -6,7 +6,7 @@ rust-version = "1.90"
 license = "PolyForm-Noncommercial-1.0.0"
 
 [dependencies]
-rquickjs = { version = "0.12.2", features = ["loader", "array-buffer"] }
+rquickjs = { version = "0.14", features = ["loader", "array-buffer"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "sync", "time", "net", "io-util", "io-std", "fs"] }
@@ -41,6 +41,6 @@ ndk-context = "0.1"
 
 # rquickjs does not ship mobile bindings; generate them against the target SDK.
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
-rquickjs = { version = "0.12.2", features = ["bindgen"] }
+rquickjs = { version = "0.14", features = ["bindgen"] }
 
 
