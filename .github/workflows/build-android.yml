@@ -53,19 +53,32 @@ jobs:
           APP_VERSION: "3.8.2"
         run: pnpm tauri android build --apk --split-per-abi --target aarch64
 
-      - name: Collect and verify APK
+      - name: Sign, align and verify APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEY_BASE64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then
+            echo "::error::missing ANDROID_KEY_BASE64 secret"; exit 1
+          fi
           mkdir -p artifacts
-          find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -exec ls -lh {} \;
           APK="$(find src-tauri/gen/android/app/build/outputs/apk -name '*-release*.apk' | head -1)"
           if [ -z "$APK" ]; then echo "::error::no release APK produced"; exit 1; fi
-          cp "$APK" artifacts/HGhubX_3.8.2_aarch64.apk
           BT="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
-          APKSIGNER="$ANDROID_HOME/build-tools/$BT/apksigner"
-          "$APKSIGNER" verify --print-certs artifacts/HGhubX_3.8.2_aarch64.apk | head -4 || true
-          AAPT2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
-          "$AAPT2" dump badging artifacts/HGhubX_3.8.2_aarch64.apk | grep -E "^(package|sdkVersion|targetSdkVersion|native-code):" || true
+          KS="$RUNNER_TEMP/release.keystore"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$KS"
+          "$ANDROID_HOME/build-tools/$BT/zipalign" -f -p 4 "$APK" "$RUNNER_TEMP/aligned.apk"
+          "$ANDROID_HOME/build-tools/$BT/apksigner" sign \
+            --ks "$KS" --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "pass:$STORE_PASSWORD" --key-pass "pass:$KEY_PASSWORD" \
+            --v4-signing-enabled false \
+            --out artifacts/HGhubX_3.8.2_aarch64.apk "$RUNNER_TEMP/aligned.apk"
+          rm -f "$KS"
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs artifacts/HGhubX_3.8.2_aarch64.apk | head -5
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging artifacts/HGhubX_3.8.2_aarch64.apk | grep -E "^(package|sdkVersion|targetSdkVersion|native-code):" || true
           ls -lh artifacts
 
       - uses: actions/upload-artifact@v4
