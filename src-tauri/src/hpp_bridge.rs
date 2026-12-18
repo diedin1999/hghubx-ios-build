@@ -17,6 +17,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
+#[path = "hpp_plugins.rs"]
+mod hpp_plugins;
+
 const ID_MASK: i64 = 0x000F_FFFF_FFFF_FFFF;
 const MAX_HPP_PLUGINS: usize = 64;
 const MAX_PLUGIN_BYTES: usize = 2 * 1024 * 1024;
@@ -502,6 +505,126 @@ pub fn is_hpp_manifest(text: &str) -> bool {
     })
 }
 
+/// 按 HPP 清单的字段拼出 HGhubX 源包 JSON（与导入远程清单生成的格式一致）。
+fn build_hpp_package_value(
+    hgx_id: &str,
+    name: &str,
+    version: &str,
+    description: &str,
+    author: &str,
+    code: String,
+) -> Option<Value> {
+    if code.trim().is_empty() || code.len() > MAX_PLUGIN_BYTES {
+        return None;
+    }
+    Some(json!({
+        "schemaVersion": crate::source::manifest::CURRENT_SCHEMA_VERSION,
+        "manifest": {
+            "schemaVersion": crate::source::manifest::CURRENT_SCHEMA_VERSION,
+            "id": hgx_id,
+            "name": name,
+            "version": version,
+            "apiVersion": crate::source::manifest::SUPPORTED_API_VERSION,
+            "description": description,
+            "author": author,
+            "runtime": { "kind": "hpp", "entry": "inline" },
+            "network": { "origins": [], "mediaOrigins": [], "publishOrigins": [] },
+            "capabilities": {
+                "home": true,
+                "search": true,
+                "catalog": { "categories": true, "topics": false, "tags": false, "rankings": false, "authors": false },
+                "detail": { "episodes": true, "related": false, "comments": false },
+                "playback": { "hls": true, "mp4": true, "subtitles": false, "qualities": false },
+                "posts": false,
+                "account": false,
+                "lines": false
+            },
+            "media": { "coverAspect": "portrait" },
+            "catalog": { "channels": [] }
+        },
+        "code": code,
+        "updateUrls": []
+    }))
+}
+
+fn normalize_site_host(url: &str) -> Option<String> {
+    let raw = url.trim();
+    if raw.is_empty() {
+        return None;
+    }
+    let parsed = url::Url::parse(raw)
+        .or_else(|_| url::Url::parse(&format!("https://{raw}")))
+        .ok()?;
+    if !matches!(parsed.scheme(), "http" | "https") {
+        return None;
+    }
+    let host = parsed.host_str()?.trim_end_matches('.').to_ascii_lowercase();
+    if host.is_empty() {
+        return None;
+    }
+    Some(host.strip_prefix("www.").map(str::to_string).unwrap_or(host))
+}
+
+/// 在离线 HPP 插件库里按域名查找能适配该网站链接的插件。
+/// 命中规则：域名相同优先于子域名；主站域名优先于代码里引用的 CDN/接口域名。
+pub fn match_site_plugin(url: &str) -> Option<&'static hpp_plugins::BundledPlugin> {
+    let host = normalize_site_host(url)?;
+    let mut best: Option<(u32, &'static hpp_plugins::BundledPlugin)> = None;
+    for plugin in hpp_plugins::PLUGINS.iter() {
+        let mut plugin_best = 0u32;
+        for (domain, weight) in plugin.domains {
+            let bonus = if host == *domain {
+                200u32
+            } else if host.ends_with(&format!(".{domain}")) {
+                100u32
+            } else {
+                continue;
+            };
+            let score = bonus + (*weight as u32) * 50 + domain.len() as u32;
+            if score > plugin_best {
+                plugin_best = score;
+            }
+        }
+        if plugin_best == 0 {
+            continue;
+        }
+        match best {
+            Some((best_score, _)) if best_score >= plugin_best => {}
+            _ => best = Some((plugin_best, plugin)),
+        }
+    }
+    best.map(|(_, p)| p)
+}
+
+/// 若输入是网站链接且内置插件库里能找到适配插件，直接生成该插件对应的源包。
+/// 返回 `None` 表示不是网站链接或没有适配插件，调用方继续走原有的导入解析流程。
+pub async fn bundled_site_packages(
+    url: &str,
+) -> Option<Result<Vec<crate::source::manifest::SourcePackage>, String>> {
+    let plugin = match_site_plugin(url)?;
+    let hgx_id = sanitize_hgx_id(plugin.id);
+    let name = format!("{} · HPP", plugin.name.trim());
+    let version = normalize_version(plugin.version);
+    let value = build_hpp_package_value(
+        &hgx_id,
+        &name,
+        &version,
+        plugin.description,
+        "HGhub-Plugin 内置插件库",
+        plugin.code.to_string(),
+    )?;
+    let mut values = vec![value];
+    enrich_manifest_channels(&mut values).await;
+    let mut pkgs = Vec::with_capacity(values.len());
+    for value in values {
+        match serde_json::from_value::<crate::source::manifest::SourcePackage>(value) {
+            Ok(pkg) => pkgs.push(pkg),
+            Err(e) => return Some(Err(format!("HPP 源包生成失败：{e}"))),
+        }
+    }
+    Some(Ok(pkgs))
+}
+
 /// 把 HPP 清单转换成一组 HGhubX `SourcePackage`（每个插件一个源）。
 pub async fn manifest_packages(manifest_url: &str, raw: &str) -> Result<Vec<Value>, String> {
     let manifest: HppManifestFile =
@@ -587,34 +710,16 @@ pub async fn manifest_packages(manifest_url: &str, raw: &str) -> Result<Vec<Valu
             return Err(format!("插件 {display} 超过 2 MiB 限制"));
         }
         let version = normalize_version(entry.version.as_deref().unwrap_or("1.0.0"));
-        out.push(json!({
-            "schemaVersion": crate::source::manifest::CURRENT_SCHEMA_VERSION,
-            "manifest": {
-                "schemaVersion": crate::source::manifest::CURRENT_SCHEMA_VERSION,
-                "id": hgx_id,
-                "name": name,
-                "version": version,
-                "apiVersion": crate::source::manifest::SUPPORTED_API_VERSION,
-                "description": description,
-                "author": manifest_name,
-                "runtime": { "kind": "hpp", "entry": "inline" },
-                "network": { "origins": [], "mediaOrigins": [], "publishOrigins": [] },
-                "capabilities": {
-                    "home": true,
-                    "search": true,
-                    "catalog": { "categories": true, "topics": false, "tags": false, "rankings": false, "authors": false },
-                    "detail": { "episodes": true, "related": false, "comments": false },
-                    "playback": { "hls": true, "mp4": true, "subtitles": false, "qualities": false },
-                    "posts": false,
-                    "account": false,
-                    "lines": false
-                },
-                "media": { "coverAspect": "portrait" },
-                "catalog": { "channels": [] }
-            },
-            "code": code,
-            "updateUrls": []
-        }));
+        if let Some(value) = build_hpp_package_value(
+            &hgx_id,
+            &name,
+            &version,
+            &description,
+            &manifest_name,
+            code,
+        ) {
+            out.push(value);
+        }
     }
     if out.is_empty() {
         return Err("HPP 清单里没有可用插件".into());
@@ -1812,6 +1917,57 @@ export default hg => ({
         assert_eq!(ch[0]["sorts"][0]["name"], "最新上市");
         assert_eq!(ch[1]["label"], "科幻");
         assert!(ch[1].get("sorts").is_none());
+    }
+
+    #[test]
+    fn site_link_matches_bundled_plugins() {
+        let cases = [
+            ("https://www.hanime16.com/", "hanime16.source"),
+            ("https://hanime16.com/watch?v=4115", "hanime16.source"),
+            ("http://m.hanime16.com/", "hanime16.source"),
+            ("https://www.321av.art/", "av321.source"),
+            ("https://dbku.tv/", "dbku.source"),
+            ("https://iqiyizy.com/", "iqiyizy.source"),
+            ("https://www.155zy2.com/", "zy155.source"),
+            ("https://www.lzcaiji.com/", "lz.source"),
+            ("https://www.zuida.xyz/", "zuida.source"),
+        ];
+        for (url, expect) in cases {
+            let hit = match_site_plugin(url).map(|p| p.id);
+            assert_eq!(hit, Some(expect), "url={url}");
+        }
+        assert!(match_site_plugin("https://raw.githubusercontent.com/poisonhs/HGhub-Plugin/main/manifest/manifest.json").is_none());
+        assert!(match_site_plugin("https://example.com/").is_none());
+        assert!(match_site_plugin("https://nothanime16.com/").is_none());
+        assert_eq!(hpp_plugins::PLUGINS.len(), 32);
+    }
+
+    #[tokio::test]
+    #[ignore]
+    async fn real_bundled_site_probe() {
+        let dir = std::env::temp_dir().join(format!("hpp-site-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::create_dir_all(&dir);
+        bind(&dir);
+        let t0 = std::time::Instant::now();
+        let pkgs = bundled_site_packages("https://www.hanime16.com/watch?v=4115")
+            .await
+            .expect("matched")
+            .expect("packages");
+        eprintln!("BUNDLED elapsed={:?} count={}", t0.elapsed(), pkgs.len());
+        for pkg in &pkgs {
+            eprintln!(
+                "BUNDLED pkg id={} name={} channels={}",
+                pkg.manifest.id,
+                pkg.manifest.name,
+                serde_json::to_string(&pkg.manifest.catalog).unwrap_or_default()
+            );
+            crate::source::manifest::validate_package(pkg).expect("validate");
+            let arc = Arc::new(pkg.clone());
+            let home = invoke(arc, "home", json!({ "cursor": null, "limit": 4 }), Some(20)).await;
+            eprintln!("BUNDLED home => {:?}", home.map(|v| v["items"].as_array().map(|a| a.len())).map_err(|e| e.chars().take(120).collect::<String>()));
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[tokio::test]
