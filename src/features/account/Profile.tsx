@@ -39,6 +39,7 @@ import { registerOverlayBack } from "../../shared/lib/back";
 const TvQrSyncModal = lazy(() => import("../settings/TvQrSyncModal"));
 
 const FAVORITE_REFRESH_TOAST_TAG = "favorite-refresh";
+const LIBRARY_SCOPE_KEY = "hghubx_library_scope_v1";
 const SNAPSHOT_COALESCE_MS = 1000;
 const HYDRATE_UI_BATCH_SIZE = 24;
 const HYDRATE_UI_FLUSH_MS = 250;
@@ -88,7 +89,14 @@ function ProfileContent({ wide, active }: { wide: boolean; active: boolean }) {
    * 也让快照在真实源就绪后的同一轮渲染里同步上屏（#386）。 */
   const sourceReady = sourceStateStatus !== "loading";
   const [tab, setTab] = useState<"fav" | "history">("fav");
-  const [libraryScope, setLibraryScope] = useState<"current" | "all">("current");
+  const [libraryScope, setLibraryScope] = useState<"current" | "all">(() => {
+    try { return localStorage.getItem(LIBRARY_SCOPE_KEY) === "all" ? "all" : "current"; } catch { return "current"; }
+  });
+  const changeLibraryScope = (next: "current" | "all") => {
+    triggerHaptic();
+    setLibraryScope(next);
+    try { localStorage.setItem(LIBRARY_SCOPE_KEY, next); } catch { /* 隐私模式下写入失败时仅本次生效 */ }
+  };
   const [scanOpen, setScanOpen] = useState(false);
   const [favKind, setFavKind] = useState<"video" | "post">("video");
   const [favFilter, setFavFilter] = useState<FavoriteWatchFilter>("all");
@@ -2133,10 +2141,10 @@ function ProfileContent({ wide, active }: { wide: boolean; active: boolean }) {
 
         {/* 片库范围：当前站点 / 全部站点（全部站点汇总各源收藏与历史） */}
         <div className="mt-3 shrink-0 flex flex-wrap items-center gap-2" role="group" aria-label={tr("account.libraryScope")}>
-          <Button aria-pressed={libraryScope === "current"} onClick={() => { triggerHaptic(); setLibraryScope("current"); }} className="ios-filter-pill gap-1.5">
+          <Button aria-pressed={libraryScope === "current"} onClick={() => changeLibraryScope("current")} className="ios-filter-pill gap-1.5">
             <span>{tr("account.scopeCurrent")}</span>
           </Button>
-          <Button aria-pressed={libraryScope === "all"} onClick={() => { triggerHaptic(); setLibraryScope("all"); }} className="ios-filter-pill gap-1.5">
+          <Button aria-pressed={libraryScope === "all"} onClick={() => changeLibraryScope("all")} className="ios-filter-pill gap-1.5">
             <span>{tr("account.scopeAll")}</span>
           </Button>
         </div>

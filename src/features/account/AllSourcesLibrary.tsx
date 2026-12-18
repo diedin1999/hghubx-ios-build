@@ -79,9 +79,6 @@ export default function AllSourcesLibrary({ favs, postFavs, history, hasPosts }:
 
   useEffect(() => { setVisible(PAGE_SIZE); }, [tab, favKind, sourceFilter, normalizedQuery]);
 
-  const totalFavorites = library.favoriteVideos.length + library.favoritePosts.length;
-  const totalHistory = library.history.length;
-
   const installedIds = sourceState && sourceState !== "unsupported"
     ? new Set(sourceState.sources.map((source) => source.id))
     : null;
@@ -98,7 +95,7 @@ export default function AllSourcesLibrary({ favs, postFavs, history, hasPosts }:
       sourceId: row.sourceId,
       kind: row.kind,
       id: row.id,
-      ...(row.title ? { title: row.title } : {}),
+      title: row.title || `#${row.id}`,
       ...(row.progress ? { ep: row.progress.ep, positionSecs: row.progress.t } : {}),
     };
     window.dispatchEvent(new CustomEvent<OpenLibraryItemDetail>(OPEN_LIBRARY_ITEM_EVENT, { detail }));
