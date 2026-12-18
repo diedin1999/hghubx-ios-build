@@ -1,0 +1,75 @@
+name: build-android
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CI: "true"
+      # 以 HGhubX v3.8.2 为基座 + FVideoHub 离线下载模块 + 全部站点片库
+      HGHUBX_SKIP_TYPECHECK: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-node-pnpm
+
+      - uses: ./.github/actions/setup-android-sdk
+        with:
+          cache-gradle: "true"
+          gradle-cache-key: android-standard-v1
+          cache-read-only: "false"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - uses: swatinem/rust-cache@v2.9.3
+        continue-on-error: true
+        timeout-minutes: 8
+        with:
+          workspaces: src-tauri -> target
+          key: android-standard-aarch64
+
+      - name: Show toolchain
+        run: |
+          java -version
+          node --version
+          pnpm --version
+          rustc --version
+          echo "NDK_HOME=${NDK_HOME:-}"
+          ls "${ANDROID_HOME:-/usr/local/lib/android/sdk}/ndk" || true
+
+      - name: Init Android project
+        run: pnpm tauri android init --ci
+
+      - name: Build APK (aarch64)
+        env:
+          APP_VERSION: "3.8.2"
+        run: pnpm tauri android build --apk --split-per-abi --target aarch64
+
+      - name: Collect and verify APK
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -exec ls -lh {} \;
+          APK="$(find src-tauri/gen/android/app/build/outputs/apk -name '*-release*.apk' | head -1)"
+          if [ -z "$APK" ]; then echo "::error::no release APK produced"; exit 1; fi
+          cp "$APK" artifacts/HGhubX_3.8.2_aarch64.apk
+          BT="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          APKSIGNER="$ANDROID_HOME/build-tools/$BT/apksigner"
+          "$APKSIGNER" verify --print-certs artifacts/HGhubX_3.8.2_aarch64.apk | head -4 || true
+          AAPT2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+          "$AAPT2" dump badging artifacts/HGhubX_3.8.2_aarch64.apk | grep -E "^(package|sdkVersion|targetSdkVersion|native-code):" || true
+          ls -lh artifacts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: artifacts/*.apk
+          if-no-files-found: error
