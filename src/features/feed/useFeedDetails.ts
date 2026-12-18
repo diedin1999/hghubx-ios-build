@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { api } from "../../shared/api/api";
 import type { Detail, Post } from "../../shared/api/types";
 import { publishLoadedDetail } from "../../shared/model/favoriteDetailCache";
+import { recordLibraryMeta } from "../../shared/model/libraryIndex";
 import { MAX_SECONDARY_CACHE, MAX_VIDEO_CACHE, setBoundedNumericRecord } from "./feedCache";
 
 const RECENT_DETAIL_TTL_MS = 60_000;
@@ -93,6 +94,20 @@ export function useFeedDetails({
       if (value) {
         if (gen === recentDetailGen) rememberRecentDetail(sharedKey, value);
         publishLoadedDetail(accountScope, lineEpoch, value);
+        /* 「全部站点」片库需要跨源标题/封面：播放时顺手记一份快照。 */
+        const metaSourceId = activeSourceRev.split("@")[0]?.trim();
+        if (metaSourceId) {
+          const listCount = Array.isArray(value.episodes) ? value.episodes.length : 0;
+          const epCount = Math.max(0, Number(value.episode_count) || 0, Number(value.total_episodes) || 0, listCount);
+          recordLibraryMeta(metaSourceId, undefined, [{
+            id: value.id,
+            kind: "video",
+            title: value.title,
+            cover: value.cover,
+            coverFallbacks: value.cover_fallbacks,
+            epCount,
+          }]);
+        }
       }
       return value;
     }).finally(() => {

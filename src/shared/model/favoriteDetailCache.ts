@@ -281,6 +281,31 @@ export function readFavoriteSnapshot(scope: FavoriteSnapshotScope): Snapshot {
   return load().buckets[bucketKey] ?? { videos: {}, posts: {} };
 }
 
+export type FavoriteSnapshotBucketView = {
+  sourceId: string;
+  accountKey: string;
+  videos: Record<number, Detail>;
+  posts: Record<number, Post>;
+};
+
+/** 只读遍历所有站点的详情快照，供「全部站点」片库视图取标题与封面；优先访客桶。 */
+export function listFavoriteSnapshotBuckets(): FavoriteSnapshotBucketView[] {
+  const store = load();
+  const views: FavoriteSnapshotBucketView[] = [];
+  for (const [bucketKey, bucket] of Object.entries(store.buckets)) {
+    if (!bucket) continue;
+    const idx = bucketKey.indexOf(":");
+    if (idx <= 0) continue;
+    let sourceId = bucketKey.slice(0, idx);
+    try { sourceId = decodeURIComponent(sourceId); } catch { continue; }
+    const accountKey = bucketKey.slice(idx + 1);
+    if (!sourceId || !bucket.videos || !bucket.posts) continue;
+    views.push({ sourceId, accountKey, videos: bucket.videos, posts: bucket.posts });
+  }
+  views.sort((a, b) => (a.accountKey === "guest" ? 0 : 1) - (b.accountKey === "guest" ? 0 : 1));
+  return views;
+}
+
 /** 合并一批已验证详情并按当前列表裁剪后写回；写入失败保留上次快照，本次内存态不受影响。 */
 export function saveFavoriteSnapshot(
   scope: FavoriteSnapshotScope,

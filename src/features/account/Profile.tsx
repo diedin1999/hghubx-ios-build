@@ -25,6 +25,9 @@ import { ScrollEdgeButtons } from "../../shared/ui/ScrollEdgeButtons";
 import AppUpdateDot from "../../shared/ui/AppUpdateDot";
 import { MediaCard, VirtualMediaGrid } from "../../shared/ui/cards";
 import { useContentPreferences } from "../../shared/model/contentPreferences";
+import AllSourcesLibrary from "./AllSourcesLibrary";
+import { countAggregatedLibrary } from "../../shared/model/sourceLibrary";
+import { recordLibraryMeta } from "../../shared/model/libraryIndex";
 import { CollectionLink, CollectionLinks } from "../../shared/ui/CollectionLink";
 import { ICheck, IChevR, IClock, IDownload, IHeart, ILogout, IPlayF, IRefresh, IScan, ISearch, ISettingsF, IStar, IUser, IFilter } from "../../shared/ui/icons";
 import { tr } from "../../shared/i18n";
@@ -85,6 +88,7 @@ function ProfileContent({ wide, active }: { wide: boolean; active: boolean }) {
    * 也让快照在真实源就绪后的同一轮渲染里同步上屏（#386）。 */
   const sourceReady = sourceStateStatus !== "loading";
   const [tab, setTab] = useState<"fav" | "history">("fav");
+  const [libraryScope, setLibraryScope] = useState<"current" | "all">("current");
   const [scanOpen, setScanOpen] = useState(false);
   const [favKind, setFavKind] = useState<"video" | "post">("video");
   const [favFilter, setFavFilter] = useState<FavoriteWatchFilter>("all");
@@ -151,6 +155,8 @@ function ProfileContent({ wide, active }: { wide: boolean; active: boolean }) {
   snapshotScopeRef.current = snapshotScope;
   const sourceReadyRef = useRef(sourceReady);
   sourceReadyRef.current = sourceReady;
+  const activeSourceNameRef = useRef(activeSource?.name);
+  activeSourceNameRef.current = activeSource?.name;
   const snapshotView = useMemo(
     () => (sourceReady && snapshotScope.sourceId ? readFavoriteSnapshot(snapshotScope) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -222,6 +228,27 @@ function ProfileContent({ wide, active }: { wide: boolean; active: boolean }) {
       }
     }
     if (!added) return;
+    const metaSourceId = snapshotScopeRef.current.sourceId;
+    if (metaSourceId) {
+      const entries = [
+        ...Object.values(patch.videos ?? {}).map(detail => ({
+          id: detail.id,
+          kind: "video" as const,
+          title: detail.title,
+          cover: detail.cover,
+          coverFallbacks: detail.cover_fallbacks,
+          epCount: detailEpisodeCount(detail),
+        })),
+        ...Object.values(patch.posts ?? {}).map(post => ({
+          id: post.id,
+          kind: "post" as const,
+          title: post.title,
+          cover: post.cover,
+          coverFallbacks: post.cover_fallbacks,
+        })),
+      ];
+      recordLibraryMeta(metaSourceId, activeSourceNameRef.current, entries);
+    }
     pending.hasData = true;
     if (snapshotWriteTimerRef.current === undefined) {
       snapshotWriteTimerRef.current = window.setTimeout(() => {
@@ -1662,6 +1689,19 @@ function ProfileContent({ wide, active }: { wide: boolean; active: boolean }) {
     </SegmentedControl>
   );
 
+  /* 头部「本机片库」计数跟随片库范围：全部站点时显示聚合总数。 */
+  const allScopeCounts = useMemo(
+    () => (libraryScope === "all"
+      ? countAggregatedLibrary({
+        activeSourceId: activeSource?.id ?? null,
+        activeFavs: favs,
+        activePostFavs: postFavs,
+        activeHistory: history,
+      })
+      : null),
+    [libraryScope, activeSource?.id, favs, postFavs, history],
+  );
+
   const favKindPills = (
     <div className={`flex ${compactDesktop ? "items-center shrink-0" : "flex-wrap items-center min-w-0"} gap-2`} role="group" aria-label={tr("account.favoriteContentType")}>
       <Button aria-pressed={favKind === "video"} onClick={() => { setFavKind("video"); setManaging(false); setSelectedIds([]); setLocalQuery(""); }} className="ios-filter-pill gap-1.5">
@@ -1973,10 +2013,11 @@ function ProfileContent({ wide, active }: { wide: boolean; active: boolean }) {
               <Avatar size={isMobile ? 56 : 42} icon={<IUser size={isMobile ? 26 : 20} />} hue={220} ring />
               <div className="flex-1 min-w-0">
                 <div className="text-[16px] font-bold text-on">{tr("account.localLibrary")}</div>
-                <div className="text-[12px] text-mut mt-0.5">{tr("account.currentSourceSupportsLocalFavoritesAnd")}</div>
+                <div className="text-[12px] text-mut mt-0.5">{allScopeCounts ? tr("account.allSourcesCardHint") : tr("account.currentSourceSupportsLocalFavoritesAnd")}</div>
                 <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1.5 text-[12px] text-mut">
-                  <span className="whitespace-nowrap">{tr("common.favorites")}{" "}<b className="text-on">{favs.length + postFavs.length}</b></span>
-                  <span className="whitespace-nowrap">{tr("account.watched")}{" "}<b className="text-on">{history.length}</b></span>
+                  <span className="whitespace-nowrap">{tr("common.favorites")}{" "}<b className="text-on">{allScopeCounts ? allScopeCounts.favorites : favs.length + postFavs.length}</b></span>
+                  <span className="whitespace-nowrap">{tr("account.watched")}{" "}<b className="text-on">{allScopeCounts ? allScopeCounts.history : history.length}</b></span>
+                  {allScopeCounts && <span className="whitespace-nowrap">{tr("account.sourcesCount", allScopeCounts.sources)}</span>}
                 </div>
               </div>
             </Surface>
@@ -2090,6 +2131,20 @@ function ProfileContent({ wide, active }: { wide: boolean; active: boolean }) {
           );
         })()}
 
+        {/* 片库范围：当前站点 / 全部站点（全部站点汇总各源收藏与历史） */}
+        <div className="mt-3 shrink-0 flex flex-wrap items-center gap-2" role="group" aria-label={tr("account.libraryScope")}>
+          <Button aria-pressed={libraryScope === "current"} onClick={() => { triggerHaptic(); setLibraryScope("current"); }} className="ios-filter-pill gap-1.5">
+            <span>{tr("account.scopeCurrent")}</span>
+          </Button>
+          <Button aria-pressed={libraryScope === "all"} onClick={() => { triggerHaptic(); setLibraryScope("all"); }} className="ios-filter-pill gap-1.5">
+            <span>{tr("account.scopeAll")}</span>
+          </Button>
+        </div>
+
+        {libraryScope === "all" ? (
+          <AllSourcesLibrary favs={favs} postFavs={postFavs} history={history} hasPosts={capabilities.posts} />
+        ) : (
+        <>
         {/* 我的内容 */}
         {compactDesktop ? (
           <div className={`${user || continueWatching ? "mt-3" : "mt-1"} shrink-0 flex flex-wrap items-center gap-2.5`}>
@@ -2269,6 +2324,8 @@ function ProfileContent({ wide, active }: { wide: boolean; active: boolean }) {
           {ids.length > 0 && <p role="status" className="mt-3 text-[12px] text-mut">{tr("account.showing", cardsCount, ids.length, user ? tr("account.accountRecords") : tr("account.localRecords"))}</p>}
           {hasMore && <div ref={sentinelRef} className="h-4" aria-hidden="true" />}
         </div>
+        </>
+        )}
 
         {isMobile && <div className="shrink-0 text-center text-[12px] text-dim mt-5">{tr("account.hghubxClient", APP_VERSION, platform === "android" ? "Android" : platform === "ios" ? "iOS" : platform === "harmony" ? "HarmonyOS" : platform === "macos" ? "macOS" : platform === "linux" ? "Linux" : "Windows")}</div>}
         </div>

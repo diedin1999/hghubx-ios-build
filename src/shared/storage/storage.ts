@@ -13,6 +13,7 @@ export const STORAGE_KEYS = {
   sourceOrganization: "hghubx_source_organization_v1",
   sourceChecks: "hghubx_source_checks_v1",
   favoriteDetails: "hghubx_favorite_details_v1",
+  libraryIndex: "hghubx_library_index_v1",
   updateDismissed: UPDATE_DISMISSED_KEY,
   localeBarDismissed: "hghubx_locale_bar_dismissed_v1",
   lanBgSync: "hghubx_lan_bg_sync_v1",

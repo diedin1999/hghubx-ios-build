@@ -31,6 +31,7 @@ import {
   type LanSyncReceivedEvent,
 } from "../shared/lan/types";
 import { useContentPreferences } from "../shared/model/contentPreferences";
+import { OPEN_LIBRARY_ITEM_EVENT } from "../shared/model/sourceLibrary";
 import { autoLineEnabled } from "../shared/network/autoLine";
 import { readLanBgSync, writeLanBgSync } from "../shared/storage/storage";
 import {
@@ -2054,6 +2055,31 @@ const App = memo(function App() {
       setHandoffBusy(false);
     }
   }, [handoffBusy, activeSource?.id, refreshSourceState, openHandoffPage, toast]);
+
+  /* 「全部站点」片库点开其它站点的条目：复用接力导航（切源 → 等 activeSource 生效 → 打开） */
+  useEffect(() => {
+    const onOpenLibraryItem = (event: Event) => {
+      const detail = (event as CustomEvent<{ sourceId?: string; kind?: string; id?: number; title?: string; ep?: number; positionSecs?: number }>).detail;
+      if (!detail || typeof detail.sourceId !== "string" || !detail.sourceId) return;
+      if (typeof detail.id !== "number" || !Number.isSafeInteger(detail.id) || detail.id <= 0) return;
+      void handlePlayHandoff({
+        fromDeviceId: "local-library",
+        fromName: "",
+        fromKind: "phone",
+        sourceInstalled: true,
+        payload: {
+          sourceId: detail.sourceId,
+          kind: detail.kind === "post" ? "post" : "video",
+          id: detail.id,
+          title: detail.title ?? null,
+          ep: typeof detail.ep === "number" && detail.ep > 0 ? detail.ep : null,
+          positionSecs: typeof detail.positionSecs === "number" && detail.positionSecs > 0 ? detail.positionSecs : null,
+        },
+      });
+    };
+    window.addEventListener(OPEN_LIBRARY_ITEM_EVENT, onOpenLibraryItem);
+    return () => window.removeEventListener(OPEN_LIBRARY_ITEM_EVENT, onOpenLibraryItem);
+  }, [handlePlayHandoff]);
 
   useEffect(() => {
     if (!sourceSwitchAvailable) return;
